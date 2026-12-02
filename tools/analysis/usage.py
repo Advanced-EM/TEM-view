@@ -6,7 +6,7 @@ Usage:
                                     [--disclose] [--csv visits.csv] [--map map.html]
     python3 tools/analysis/usage.py --d1 --page ruska --disclose      # live, from the collector's database
 
---page keeps one exhibit (tem-view, ruska, scanning); --since/--until keep a range of days (UTC, inclusive).
+--page keeps one exhibit (tem-view, ruska, scanning, kids); --since/--until keep a range of days (UTC, inclusive).
 --disclose prints a short aggregate statement that is safe to publish: totals, countries, engaged time and what
 was done, no cities or single visits. --d1 reads the collector's D1 database directly (the last 90 days, including
 today) with wrangler from hf/worker, which needs a `wrangler login` with access to the account.
@@ -154,7 +154,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="*")
     ap.add_argument("--d1", action="store_true", help="read the collector's D1 database (live) instead of files")
-    ap.add_argument("--page", help="one exhibit: tem-view, ruska or scanning")
+    ap.add_argument("--page", help="one exhibit: tem-view, ruska, scanning or kids")
     ap.add_argument("--since", help="first day, YYYY-MM-DD (UTC)")
     ap.add_argument("--until", help="last day, YYYY-MM-DD (UTC)")
     ap.add_argument("--disclose", action="store_true", help="print a short aggregate statement to publish")
@@ -169,7 +169,7 @@ def main():
     if not visits:
         raise SystemExit("no tem-view-usage/1 records")
     if a.disclose:
-        names = {"ruska": "Ruska 1933 exhibit", "tem-view": "TEM-view exhibit", "scanning": "Scanning exhibit"}
+        names = {"ruska": "Ruska 1933 exhibit", "tem-view": "TEM-view exhibit", "scanning": "Scanning exhibit", "kids": "Electron Explorer (TEM-view Kids)"}
         disclose(visits, names.get(a.page, "TEM-view exhibits"))
     else:
         summary(visits)
