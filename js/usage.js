@@ -9,8 +9,8 @@
 // not store the IP address.
 //
 // Off when USAGE.url is empty, on localhost (add ?track to test), with Do Not Track or Global Privacy Control,
-// with ?notrack, or after "Turn off" (kept in localStorage, which privacy.html also sets). The Kids exhibit does
-// not use it.
+// with ?notrack, or after "Turn off" (kept in localStorage, which privacy.html also sets). The Kids exhibit
+// (Electron Explorer) uses it online only; in kiosk mode it keeps its own daily totals instead (kids/kiosk.js).
 import { USAGE } from './config.js';
 
 export const USAGE_FORMAT = 'tem-view-usage/1';
@@ -34,7 +34,7 @@ const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `v-${Date.now().t
 
 const stamp = () => document.querySelector('script[src*="main.js"]')?.getAttribute('src')?.split('v=')[1] ?? 'dev';
 
-// page: 'tem-view' | 'ruska' | 'scanning'; dims: () => ({ mode, specimen, … }), sampled each second while visible;
+// page: 'tem-view' | 'ruska' | 'scanning' | 'kids'; dims: () => ({ mode, specimen, … }), sampled each second while visible;
 // privacy: the link to privacy.html from this page. Returns { count(name), input(kind) }; a no-op when off.
 export function startUsage({ page, version = stamp(), dims = () => ({}), privacy = 'privacy.html' }) {
   const noop = { count() {}, input() {} };
@@ -86,11 +86,15 @@ export function startUsage({ page, version = stamp(), dims = () => ({}), privacy
 const TEXT = {
   en: ['This exhibit counts anonymous usage (which parts are used, and the city it is used from). It does not store your IP address or use cookies.', 'Privacy', 'Turn off', 'OK'],
   de: ['Diese Ausstellung zählt die Nutzung anonym (welche Teile genutzt werden und aus welcher Stadt). Sie speichert keine IP-Adresse und setzt keine Cookies.', 'Datenschutz', 'Ausschalten', 'OK'],
+  es: ['Esta exposición cuenta el uso de forma anónima (qué partes se usan y desde qué ciudad). No guarda tu dirección IP ni usa cookies.', 'Privacidad', 'Desactivar', 'OK'],
+  pt: ['Esta exposição conta o uso de forma anônima (quais partes são usadas e de qual cidade). Não guarda seu endereço IP nem usa cookies.', 'Privacidade', 'Desativar', 'OK'],
+  fr: ['Cette exposition compte l’utilisation de façon anonyme (quelles parties sont utilisées et depuis quelle ville). Elle n’enregistre pas votre adresse IP et n’utilise pas de cookies.', 'Confidentialité', 'Désactiver', 'OK'],
 };
 
 // a short notice the first time, at the bottom left, in the page's language; "Turn off" stops this visit too
 function notice(privacy) {
-  const [msg, link, off, ok] = TEXT[document.documentElement.lang?.startsWith('de') ? 'de' : 'en'];
+  const l = (document.documentElement.lang || 'en').slice(0, 2);
+  const [msg, link, off, ok] = TEXT[l in TEXT ? l : 'en'];
   const el = document.createElement('div');
   el.setAttribute('role', 'status');
   el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:min(420px,calc(100vw - 24px));padding:10px 12px;border-radius:10px;'
