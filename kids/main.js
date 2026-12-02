@@ -5,6 +5,7 @@
 import { SPECIMENS } from './specimens.js';
 import { W, Picture, optics, viewOf, encodeSnap } from './render.js';
 import { initKiosk } from './kiosk.js';
+import { startUsage } from '../js/usage.js';
 import { settings } from './settings.js';
 import { loadPacks, packList, packMissions } from './packs.js';
 await loadPacks(); // museum sample packs join the built-in samples before anything is built
@@ -24,6 +25,20 @@ const S = {
   snaps: [], done: new Set(), hint: false, joy: [0, 0], sharpT: 0, warnT: {},
 };
 let K = null; // the kiosk (kiosk.js), set up at the end
+// What visitors do, counted two ways: on a museum kiosk as the kiosk's daily totals (kiosk.js, shared only if staff
+// turn it on), online as the anonymous web usage record all the exhibits send (../js/usage.js, ../privacy.html).
+// Never both: the web record is off in kiosk mode. Keys are cleaned to what the collector accepts (pack:diatom ->
+// pack_diatom), or it would drop the whole record.
+let usage = null;
+const ukey = (s) => String(s).replace(/[^\w.-]/g, '_').slice(0, 32);
+const WEB = { beam: 'beam', whats: 'whats', parts: 'parts', hints: 'hint', cooked: 'cooked', read: 'read' };
+function track(type, v) {
+  K?.track(type, v);
+  if (!usage) return;
+  if (type === 'mission') usage.count(ukey(`done.${v}`));
+  else if (type === 'input') { if (v === 'console') usage.input('panel'); }
+  else if (WEB[type]) usage.count(WEB[type]);
+}
 const spec = () => SPECIMENS[S.si];
 const view = () => S.views[S.si];
 S.f0 = (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 40);
@@ -207,13 +222,13 @@ function clampView() { const v = view(), B = spec().bound; v.cx = clamp(v.cx, -B
 function stage(vx, vy, dt) { const v = view(); v.cx += vx * v.fov * 0.6 * dt; v.cy += vy * v.fov * 0.6 * dt; clampView(); dirty = true; K?.activity(); }
 
 function setBeam(on) {
-  if (S.beam === on) return; S.beam = on; K?.activity(); if (on) K?.track('beam');
+  if (S.beam === on) return; S.beam = on; K?.activity(); if (on) track('beam');
   $('beamBtn').setAttribute('aria-pressed', on); $('sleep').hidden = on;
   if (on) { tone(180, 0.35, 'sawtooth', 0.12, 0, 4); noiseBurst(0.3, 900, 0.2); } else tone(500, 0.3, 'sine', 0.15, 0, 0.3);
 }
 function setSample(i, quiet = false) {
   i = (i + SPECIMENS.length) % SPECIMENS.length; if (i === S.si && !quiet) return;
-  S.si = i; K?.activity(); K?.track('sample', SPECIMENS[i].id);
+  S.si = i; K?.activity(); track('sample', SPECIMENS[i].id);
   // a new sample sits at a slightly different height: focus again
   const dir = S.focus > 60 ? -1 : S.focus < -60 ? 1 : Math.random() < 0.5 ? -1 : 1;
   S.f0 = S.focus + dir * (35 + Math.random() * 45);
@@ -227,7 +242,7 @@ function setPal(p) { S.pal = p; document.querySelectorAll('[data-pal]').forEach(
 const PALS = ['color', 'mono', 'green'];
 
 function whatsThis() {
-  K?.track('whats');
+  track('whats');
   if (!S.beam) { say(T.beamOffWhat, 'worry'); return; }
   const v = vobj(), th = thing(v.fov), l = lookingAt(spec().what(v)), n = Math.max(1, Math.round(v.fov / th.size));
   say(join(l, msg(['The screen is {w} wide: that\'s about {n} × {one}.', 'La pantalla mide {w} de ancho: como {n} × {one}.'], { w: fmtLen(v.fov), n, one: th.one })), 'wow', [l]);
@@ -241,8 +256,8 @@ function focusHelp() {
 
 const consoleApi = {
   // the visitor numbers note whether the Console (or a game controller) or the keyboard is in use
-  turn: (axis, n, fine) => { K?.track('input', con.source); turn(axis, n, fine); },
-  stage: (vx, vy, dt) => { K?.track('input', con.source); stage(vx, vy, dt); },
+  turn: (axis, n, fine) => { track('input', con.source); turn(axis, n, fine); },
+  stage: (vx, vy, dt) => { track('input', con.source); stage(vx, vy, dt); },
   say: (m) => say(T[m] ?? m),
   button(k) {
     K?.activity();
@@ -355,7 +370,7 @@ let qHold = 0;
 const current = () => QUESTS.find((q) => !S.done.has(q.id));
 function showQuest() {
   const q = current();
-  if (q) K?.track('reach', q.id); // how far visitors get through the missions
+  if (q) track('reach', q.id); // how far visitors get through the missions
   $('badges').innerHTML = QUESTS.map((x) => `<span class="${S.done.has(x.id) ? 'got' : x === q ? 'now' : ''}" title="${tr(x.title)}">${S.done.has(x.id) ? x.icon : x === q ? '❓' : '•'}</span>`).join('');
   if (!q) { $('qTitle').textContent = tr(['🏆 Electron Explorer!', '🏆 ¡Explorador de Electrones!']); $('qText').innerHTML = tr(['You finished every mission. Explore anything you like, and fill your sticker book!', 'Completaste todas las misiones. ¡Explora lo que quieras y llena tu álbum de stickers!']); $('hintBtn').hidden = true; $('loadBtn').hidden = true; return; }
   $('qTitle').textContent = `${q.icon} ${tr(q.title)}`; $('qText').innerHTML = tr(q.text); $('hintBtn').hidden = false;
@@ -363,7 +378,7 @@ function showQuest() {
   $('loadBtn').hidden = !wrong; if (wrong) { const t = SPECIMENS[SP[q.spec]]; $('loadBtn').textContent = `${t.icon} ${tr(msg(['Load: {name}', 'Cargar: {name}'], { name: t.name }))}`; }
 }
 function hint() {
-  K?.track('hints');
+  track('hints');
   const q = current(); K?.activity();
   if (!q) { say(T.noMore); return; }
   if (q.id !== 'beam' && !S.beam) { say(T.beamFirstQuest, 'worry'); return; }
@@ -378,7 +393,7 @@ function hint() {
   else say(T.snapNow);
 }
 function complete(q, img, stars) {
-  S.done.add(q.id); fanfare(); K?.track('mission', q.id);
+  S.done.add(q.id); fanfare(); track('mission', q.id);
   $('wTitle').textContent = `${q.icon} ${tr(q.title)}`; $('wText').innerHTML = tr(q.win);
   $('wImg').hidden = !img; if (img) { $('wImg').src = img; $('wImg').alt = tr(msg(['Your picture for {title}', 'Tu foto para {title}'], { title: q.title })); }
   $('wStars').textContent = stars ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '⭐⭐⭐';
@@ -409,7 +424,7 @@ function snap() {
   const code = encodeSnap({ sample: sp.id, cx: v.cx, cy: v.cy, fov: v.fov, err: S.focus - S.f0, bright: S.bright, pal: S.pal, stars, lang,
     burns: S.burns[S.si].filter((b) => Math.hypot(b.x - v.cx, b.y - v.cy) < b.r + v.fov) });
   const shot = { img, code, sp: sp.name, icon: sp.icon, what: sp.what(v), fov: v.fov, mag: (mm * 1e6) / v.fov, stars, n: S.snaps.length + 1 };
-  S.snaps.push(shot); K.snapped(shot);
+  S.snaps.push(shot); K.snapped(shot); usage?.count('snap');
   $('bookCount').textContent = S.snaps.length; $('bookBtn').classList.remove('bump'); void $('bookBtn').offsetWidth; $('bookBtn').classList.add('bump');
   const q = current();
   if (q?.snap && SP[q.spec] === S.si) {
@@ -473,12 +488,12 @@ $('voiceBtn').addEventListener('click', () => {
 });
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 onLang(() => {
-  Voice.stop(); samplesAndLadder(); voiceLabel(); showQuest(); con.onChange(); K?.track('lang', lang);
+  Voice.stop(); samplesAndLadder(); voiceLabel(); showQuest(); con.onChange(); track('lang', lang);
   Object.values(knobs).forEach((k) => k.text());
   bubble.innerHTML = tr(last.msg); dirty = true;
 });
 document.querySelectorAll('#column .part').forEach((p) => {
-  const go = () => { K?.track('parts'); say(PARTS[p.dataset.part], 'wow'); p.classList.add('hot'); setTimeout(() => p.classList.remove('hot'), 600); tone(660, 0.08, 'triangle', 0.15); };
+  const go = () => { track('parts'); say(PARTS[p.dataset.part], 'wow'); p.classList.add('hot'); setTimeout(() => p.classList.remove('hot'), 600); tone(660, 0.08, 'triangle', 0.15); };
   p.addEventListener('click', go); p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
 
@@ -507,7 +522,7 @@ function damage(dt) {
     let b = list.find((q) => Math.hypot(q.x - v.cx, q.y - v.cy) < r * 0.4 && q.r / r > 0.6 && q.r / r < 1.6);
     if (!b) { b = { x: v.cx, y: v.cy, r, amt: 0, seed: (Math.random() * 1e9) | 0 }; list.push(b); if (list.length > 60) list.shift(); }
     b.amt = Math.min(1, b.amt + rate * dt); dirty = true;
-    if (b.amt > 0.65) { if (!b.counted) { b.counted = true; K?.track('cooked'); } nag('cooked', T.cooked, 'worry', 15000); }
+    if (b.amt > 0.65) { if (!b.counted) { b.counted = true; track('cooked'); } nag('cooked', T.cooked, 'worry', 15000); }
     else if (b.amt > 0.15) nag('toasty', T.toasty, 'worry', 15000);
   }
   if (A.sizzle && A.ctx) A.sizzle.gain.setTargetAtTime(rate * 0.12, A.ctx.currentTime, 0.1);
@@ -521,7 +536,7 @@ function resetVisit() {
   if (K?.active) { setLang(settings.lang || lang, false); S.voice = settings.voice; voiceLabel(); setRead(settings.read); K.resetA11y(); }
   Voice.stop(); $('takeHome').hidden = true; showQuest(); say(join(HELLO, HELLO_START), 'happy', [HELLO, HELLO_START]);
 }
-function setRead(on) { S.read = !!on; if (S.read) K?.track('read'); $('readBtn').setAttribute('aria-pressed', S.read); if (!S.read) Voice.stop(); }
+function setRead(on) { S.read = !!on; if (S.read) track('read'); $('readBtn').setAttribute('aria-pressed', S.read); if (!S.read) Voice.stop(); }
 function setVolume(x) { S.volume = Math.max(0, Math.min(1, x)); if (A.out) A.out.gain.value = 0.35 * S.volume; if (Voice.el) Voice.el.volume = S.volume; }
 
 // offline: ask the service worker (../sw.js) to keep every file this exhibit needs, with Zip's voice in the offered
@@ -562,6 +577,8 @@ K = initKiosk({
   setLang: (l) => setLang(l, false), setVoice: (v) => { S.voice = v; voiceLabel(); }, setRead, setVolume, setPal,
   missions: QUESTS.length, packList, precache,
 });
+// online only: time per sample, mission and language, and the counts above (a kiosk keeps its own totals)
+if (!K.active) usage = startUsage({ page: 'kids', privacy: '../privacy.html', dims: () => ({ sample: ukey(spec().id), mission: ukey(current()?.id ?? 'all-done'), lang }) });
 // offline support (../sw.js); on localhost only for a kiosk or with ?sw, so it never hides a developer's edits
 if ('serviceWorker' in navigator && (K.active || !/^(localhost|127\.|\[::1\])/.test(location.hostname) || new URLSearchParams(location.search).has('sw'))) navigator.serviceWorker.register('../sw.js').catch(() => { /* optional */ });
 requestAnimationFrame(frame);

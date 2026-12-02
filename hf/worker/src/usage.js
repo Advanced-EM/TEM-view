@@ -7,7 +7,7 @@
 
 export const USAGE_FORMAT = 'tem-view-usage/1';
 export const USAGE_MAX_BYTES = 16_000;
-const PAGES = new Set(['tem-view', 'ruska', 'scanning']);
+const PAGES = new Set(['tem-view', 'ruska', 'scanning', 'kids']);
 const DEVICES = new Set(['phone', 'tablet', 'desktop']);
 const INPUTS = new Set(['mouse', 'touch', 'pen', 'keyboard', 'gamepad', 'panel', 'voice', 'agent']);
 const ID_RE = /^[A-Za-z0-9-]{8,64}$/;

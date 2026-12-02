@@ -81,7 +81,9 @@ ok(!JSON.stringify(row).includes('203.0.113.7') && /^[0-9a-f]{16}$/.test(row.vis
 ok(row.started.endsWith(':00.000Z') && row.time.mode.tem === 40 && row.counts.acquire === 2, 'start to the minute, time and counts kept');
 await report(visit({ seq: 3, duration_s: 200 })); await report(visit({ seq: 2, duration_s: 120 }));
 ok(JSON.parse(rows.get('visit-0001').record).duration_s === 200, 'a later report replaces the visit, an older one does not');
-ok((await report(visit({ page: 'kids' }))).status === 422, 'unknown page (Kids is not counted) rejected');
+ok((await report(visit({ id: 'visit-kids-01', page: 'kids', time: { sample: { pollen: 30 }, mission: { focus: 25 }, lang: { es: 30 } }, counts: { beam: 1, snap: 2, 'done.beam': 1 } }))).status === 204
+  && JSON.parse(rows.get('visit-kids-01').record).page === 'kids', 'Electron Explorer (kids) visits counted');
+ok((await report(visit({ id: 'visit-none-01', page: 'nope' }))).status === 422, 'unknown page rejected');
 ok((await report(visit({ time: { mode: { 'bad key!': 1 } } }))).status === 422, 'bad keys rejected');
 ok((await report('x'.repeat(20_000))).status === 413, 'oversized record rejected');
 ok((await report(visit({ seq: 9 }), { ...uEnv, USAGE_SALT: '' })).status === 204 && JSON.parse(rows.get('visit-0001').record).visitor === null, 'no salt: no visitor key');
@@ -91,7 +93,8 @@ const today = new Date().toISOString().slice(0, 10);
 await exportUsage(uEnv, new Date(Date.parse(today) + 86_400_000 + 3_600_000));
 const exp = calls[0], el = exp?.init.body.split('\n').map((l) => JSON.parse(l));
 ok(exp?.url === 'https://huggingface.co/api/datasets/rmsreis/tem-view-usage/commit/main' && el[1].value.path === `usage/${today.slice(0, 4)}/${today}.jsonl`, 'daily export commits usage/<year>/<day>.jsonl to the usage dataset');
-ok(JSON.parse(Buffer.from(el[1].value.content, 'base64').toString().trim()).city === 'Nuremberg', 'export holds the visits');
+const exported = Buffer.from(el[1].value.content, 'base64').toString().trim().split('\n').map((l) => JSON.parse(l));
+ok(exported.length === 2 && exported.every((v) => v.city === 'Nuremberg') && exported.some((v) => v.page === 'kids'), 'export holds the visits, kids included');
 await exportUsage(uEnv, new Date(Date.now() + 100 * 86_400_000));
 ok(rows.size === 0, 'rows older than 90 days are dropped');
 
