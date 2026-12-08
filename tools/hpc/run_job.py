@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run a TEM-view job bundle (temview-job/1) on a cluster or a workstation: Tier 3 of TEM-view's compute path.
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
     python3 run_job.py job.json --out results          (inside the Apptainer image: see temview-hpc.def)
 

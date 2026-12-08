@@ -1,6 +1,6 @@
 """temview-connect/1: one protocol between the TEM-view microscope and other software or hardware.
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 A *connector* is a small local HTTP service in front of something that can take the microscope's state:
 - a **simulator** (abTEM, another multislice code) runs an acquisition and returns data;

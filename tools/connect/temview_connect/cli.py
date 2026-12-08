@@ -1,6 +1,6 @@
 """temview-connect serve --adapter mock|abtem|recon|module:Class [--port 8798] [--log audit.jsonl]
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """abTEM as a temview-connect/1 simulator (through the temview-abtem bridge package).
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 abTEM computes what the microscope would record; it has no Lorentz optics, spectrometer or X-ray detector, so it
 offers the modes a multislice code can do: TEM, STEM, 4D-STEM, SAED and CBED. A job carries the temview-abtem/1

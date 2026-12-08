@@ -1,6 +1,6 @@
 # In situ experiment designs
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 Eight experiments for liquid cells, gas cells and ETEM, heating and biasing, each designed to answer one question.
 Each design is a ready session: load it in the exhibit (**Data, dose and compute → Load session**,

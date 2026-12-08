@@ -1,6 +1,6 @@
 """The adapter interface: what a simulator or an instrument implements to join temview-connect/1.
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 Write one subclass per program or instrument (a vendor API, a camera SDK, a simulation code). The server
 (temview_connect.server) handles HTTP, origins, pairing, limits, queueing and logging; the adapter only talks to

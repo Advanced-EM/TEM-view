@@ -1,6 +1,6 @@
 """The temview-connect/1 HTTP service in front of one adapter.
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
     GET  /describe          name, kind (simulator | instrument), modes, controls with limits, armed
     GET  /state             the device's actual state (instruments)

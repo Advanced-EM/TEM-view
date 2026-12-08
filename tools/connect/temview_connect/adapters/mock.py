@@ -1,6 +1,6 @@
 """A test instrument: behaves like a microscope behind a vendor API, without hardware.
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 Use it to develop and test driving from TEM-view (and as the template for a real adapter). It keeps a state,
 moves the stage and changes the high tension slowly as a real column does, refuses to acquire with the beam

@@ -1,6 +1,6 @@
 """A Python client for any temview-connect/1 connector (scripts, notebooks, other programs).
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
     c = Client("http://127.0.0.1:8798", token="…")
     c.describe(); c.state(); c.set(defocus_nm=-50, beam_blanked=False)

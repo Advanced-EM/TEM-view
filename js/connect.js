@@ -1,4 +1,4 @@
-// Copyright © 2026 by Northwestern University. All Rights Reserved.
+// Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 // Connections (temview-connect/1): the microscope talks to other software and to real instruments through small
 // local services (tools/connect: `temview-connect serve --adapter …`). A connector describes itself (simulator or
 // instrument, the modes it can do, the controls it reads and writes with its limits). Simulators run the current

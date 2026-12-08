@@ -1,6 +1,6 @@
 # temview-connect: connect simulators and instruments to TEM-view
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 One protocol, **temview-connect/1**, lets other programs and real instruments join the microscope.
 

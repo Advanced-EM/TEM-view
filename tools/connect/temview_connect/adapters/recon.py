@@ -1,6 +1,6 @@
 """A compute connector: reconstructions and simulated series on this computer (Tier 2 of TEM-view's compute path).
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
     temview-connect serve --adapter recon --port 8800
 

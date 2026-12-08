@@ -1,6 +1,6 @@
 # TEM-view job bundles (temview-job/1): Tier 3
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 In the exhibit, **Data, dose and compute → Export HPC bundle** writes a zip for a cluster:
 

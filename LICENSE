@@ -1,8 +1,7 @@
 TEM-view and Seeing with Electrons
 
-Software (source code, including firmware): Copyright © 2026 by Northwestern University. All Rights Reserved.
-Documentation, hardware designs, images and videos: Copyright © 2026 the TEM-view copyright holders. All rights
-reserved.
+Software (source code, including firmware): Copyright © 2026 Roberto dos Reis. All Rights Reserved.
+Documentation, hardware designs, images and videos: Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 No license is granted at this time. The licenses for the software, the documentation, the hardware designs
 and the firmware are still being decided, and will be stated in this file when they are.
@@ -11,7 +10,7 @@ Until then:
 - You may view this repository and use the public exhibit (https://advanced-em.github.io/TEM-view/), as
   allowed by the terms of the services that host them.
 - Copying, modifying, redistributing or commercial use of the code, designs, documentation, images or videos
-  requires written permission from the copyright holders.
+  requires written permission from the copyright holder.
 
 Third-party components keep their own licenses (for example three.js, Pyodide, CodeMirror and the npm and
 Python packages listed in package.json, tools/temview-mcp/package.json and tools/temview-py/pyproject.toml).

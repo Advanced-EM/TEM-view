@@ -1,6 +1,6 @@
 # Standard operating procedures: sending TEM-view jobs to an HPC cluster (Tier 3)
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
 These procedures take a simulation or reconstruction from the exhibit to a cluster and bring the result back. The
 browser never holds cluster credentials: you download a job bundle (`temview-job/1`), copy it to the cluster

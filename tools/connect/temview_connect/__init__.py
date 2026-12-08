@@ -4,7 +4,7 @@ hardware: simulators that compute an acquisition, and instruments that are drive
     temview-connect serve --adapter mock     # a test instrument, no hardware
     temview-connect serve --adapter abtem    # abTEM as a simulator
 
-Copyright © 2026 by Northwestern University. All Rights Reserved.
+Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 """
 from .adapters.base import Adapter
 from .client import Client
