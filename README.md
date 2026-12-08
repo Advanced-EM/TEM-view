@@ -228,4 +228,6 @@ Drag the column to orbit and scroll to zoom. Keys `1`–`9` and `0` switch modes
 
 Software: Copyright © 2026 Roberto dos Reis. All Rights Reserved.
 
-No license is granted while the licenses for the software, documentation, hardware and firmware are decided. See [LICENSE](LICENSE).
+The software, including the firmware, is free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). That covers universities, public research organizations, national laboratories, teaching and outreach. Companies and other commercial users need a commercial license from Roberto dos Reis: see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+
+Documentation, hardware designs and media remain all rights reserved. See [LICENSE](LICENSE).
