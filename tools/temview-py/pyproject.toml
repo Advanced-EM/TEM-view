@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Script the TEM-view electron microscope simulator from Python: headless, or driving an open exhibit."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "Copyright © 2026 Roberto dos Reis. All Rights Reserved. License to be decided; see LICENSE in the repository." }
+license = { text = "PolyForm-Noncommercial-1.0.0. Copyright © 2026 Roberto dos Reis. Commercial use needs a license from Roberto dos Reis; see LICENSE and COMMERCIAL-LICENSE.md in the repository." }
 dependencies = ["numpy>=1.22"]
 
 [project.optional-dependencies]

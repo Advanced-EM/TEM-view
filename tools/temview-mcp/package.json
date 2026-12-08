@@ -2,7 +2,7 @@
   "name": "temview-mcp",
   "version": "0.1.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Roberto dos Reis",
   "description": "MCP server that lets an AI agent drive the TEM-view digital twin: live in the exhibit, or headless.",
   "type": "module",
