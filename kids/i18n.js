@@ -66,6 +66,8 @@ const ES = {
   teach3: '<b>Para imprimir:</b> una <a href="educators/worksheet.html">hoja de trabajo</a> en cinco idiomas y una <a href="educators/guide.html">guía para la excursión con la alineación a los NGSS</a>.',
   teach2: 'Para museos y centros de ciencia, la <a href="museums.html">guía para museos</a> explica el modo quiosco (<code>?kiosk</code>), el uso sin conexión, el menú del personal, la impresión de stickers, las visitas, la accesibilidad y los paquetes de muestras. Funciona con mouse, pantalla táctil, teclado, control de videojuegos o la Consola TEM-view. Las muestras están dibujadas a escala con formas sencillas; no son imágenes reales grabadas.',
   foot: 'Parte de <b>Seeing with Electrons</b> · <a href="../">TEM-view</a> · <a href="../ruska/">Ruska 1933</a> · <a href="../scanning/">Scanning 1938–2002</a> · <span aria-current="page">TEM-view Kids</span> · <a href="../privacy.html">Privacidad</a><br>Concebido y diseñado por <b>Roberto dos Reis</b> · <a href="https://doi.org/10.5281/zenodo.24124292">Citar: doi:10.5281/zenodo.24124292</a> · Copyright © 2026 Roberto dos Reis. All Rights Reserved.',
+  skip: 'Saltar al microscopio', h1: 'Explorador de Electrones: un microscopio electrónico de caricatura',
+  ver: 'Versión', schoolPriv: 'Privacidad para escuelas',
   yourPics: 'Tus fotos', noStickers: 'Todavía no hay stickers. ¡Presiona <b>FOTO</b> para tomar una!', done: '¡Misión cumplida!', close: 'Cerrar',
 };
 Object.assign(ES, {

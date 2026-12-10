@@ -1,7 +1,7 @@
 /* Electron Explorer: chunky, cartoon "sticker" style. Thick ink outlines, offset shadows, bright knob colors. */
 :root {
   --ink: #1d2340; --paper: #ffffff; --sky: #e9f5ff; --sky2: #fdf3ff;
-  --blue: #3b82f6; --orange: #ff8a1f; --yellow: #ffd23f; --green: #22c55e; --red: #ef4444; --pink: #ff6b9a; --purple: #8b5cf6; --cyan: #5ad1ff;
+  --blue: #3b82f6; --orange: #ff8a1f; --yellow: #ffd23f; --green: #22c55e; --red: #ef4444; --pink: #ff6b9a; --pink-ink: #c2185b; --red-ink: #dc2626; --purple: #8b5cf6; --cyan: #5ad1ff;
   --muted: #5a6285; --r: 22px; --sh: 4px 4px 0 var(--ink);
   font-family: 'Nunito', system-ui, sans-serif; color: var(--ink);
 }
@@ -19,6 +19,10 @@ a { color: #2457c5; font-weight: 700; }
 kbd { font: 700 .85em 'Fredoka', sans-serif; background: #fff; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 7px; padding: 0 .35em; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 4px solid var(--pink); outline-offset: 3px; }
+/* for screen readers and keyboards: a page title, and a link that jumps past the header to the microscope */
+.sronly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -80px; z-index: 50; background: #fff; color: var(--ink); font: 700 1rem 'Fredoka', sans-serif; padding: 8px 14px; border: 3px solid var(--ink); border-radius: 999px; }
+.skip:focus { top: 8px; }
 .muted { color: var(--muted); } .tiny { font-size: .85rem; color: var(--muted); text-align: center; margin: .2rem 0 0; }
 .card { background: var(--paper); border: 3px solid var(--ink); border-radius: var(--r); box-shadow: var(--sh); padding: 16px; }
 
@@ -33,7 +37,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .chip[aria-pressed="true"] { background: var(--yellow); }
 .chip[aria-pressed="false"]#soundBtn { background: #e5e7eb; }
-.chip b { background: var(--pink); color: #fff; border-radius: 999px; min-width: 1.6em; padding: 0 .4em; text-align: center; border: 2px solid var(--ink); }
+.chip b { background: var(--pink); color: var(--ink); border-radius: 999px; min-width: 1.6em; padding: 0 .4em; text-align: center; border: 2px solid var(--ink); }
 .chip.bump { animation: bump .5s; }
 .chip .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--ink); }
 .chip.out { background: var(--ink); color: #fff; }
@@ -122,9 +126,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cb { border: 3.5px solid var(--ink); border-radius: 18px; padding: 8px 12px; font-weight: 700; font-size: 1rem; letter-spacing: .04em; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink); display: flex; align-items: center; justify-content: center; gap: 8px; }
 .cb:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .cb.beam { background: #bdf5cf; } .cb.beam i { width: 14px; height: 14px; border-radius: 50%; background: #4b5563; border: 2px solid var(--ink); }
-.cb.beam[aria-pressed="true"] { background: var(--green); color: #fff; } .cb.beam[aria-pressed="true"] i { background: #eaffef; box-shadow: 0 0 10px 3px #b6ffcb; }
+.cb.beam[aria-pressed="true"] { background: var(--green); color: var(--ink); } .cb.beam[aria-pressed="true"] i { background: #eaffef; box-shadow: 0 0 10px 3px #b6ffcb; }
 .cb.beam[aria-pressed="false"] { animation: pulse 1.6s ease-in-out infinite; }
-.cb.snap { background: var(--red); color: #fff; font-size: 1.6rem; padding: 10px 12px; } .cb.snap span { font-size: 1.1rem; }
+.cb.snap { background: var(--red-ink); color: #fff; font-size: 1.6rem; padding: 10px 12px; } .cb.snap span { font-size: 1.1rem; }
 .cb.sm { font-size: .9rem; padding: 6px 10px; } .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* ---------------------------------------------------------------- the side: Zip, missions, meters, ladder */
@@ -144,7 +148,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .qhead h2 { margin: 0; font-size: 1.25rem; }
 .badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 .badges span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; font-size: .95rem; color: var(--muted); }
-.badges .got { background: var(--yellow); } .badges .now { background: var(--pink); animation: pulse 1.6s infinite; }
+.badges .got { background: var(--yellow); } .badges .now { background: var(--pink); color: var(--ink); animation: pulse 1.6s infinite; }
 .quest h3 { margin-top: 10px; font-size: 1.2rem; }
 .quest p { margin: 0 0 10px; }
 .qrow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -162,7 +166,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rung.seen { color: var(--ink); transform: translateY(-50%) scale(1.06); transform-origin: left; }
 .mark { position: absolute; left: -12px; right: 0; transform: translateY(-50%); border-top: 4px solid var(--pink); transition: top .15s; pointer-events: none; }
 .mark::before { content: ''; position: absolute; left: -4px; top: -10px; width: 16px; height: 16px; border-radius: 50%; background: var(--pink); border: 3px solid var(--ink); }
-.mark span { position: absolute; right: 0; top: -24px; background: var(--pink); color: #fff; font: 700 .75rem 'Fredoka', sans-serif; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); }
+.mark span { position: absolute; right: 0; top: -24px; background: var(--pink); color: var(--ink); font: 700 .75rem 'Fredoka', sans-serif; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); }
 
 /* ---------------------------------------------------------------- below the fold */
 .how, .teach { max-width: 1180px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px); }
@@ -172,14 +176,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .teach .card { background: #f4fff6; }
 .teach li { margin-bottom: 6px; }
 code { background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 0 .3em; }
-footer { text-align: center; padding: 20px 12px 34px; color: var(--muted); font-weight: 700; }
+footer { text-align: center; padding: 20px 12px 8px; color: var(--muted); font-weight: 700; }
+.verline { text-align: center; margin: 0; padding: 0 12px 34px; color: var(--muted); font-size: 14px; font-weight: 700; }
 
 /* ---------------------------------------------------------------- dialogs */
 dialog { border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); padding: 0; max-width: min(92vw, 760px); width: 100%; color: var(--ink); background: #fff; }
 dialog::backdrop { background: rgba(29, 35, 64, .55); backdrop-filter: blur(2px); }
 .dwrap { padding: 22px 24px 24px; position: relative; max-height: 86vh; overflow: auto; }
 .close { position: absolute; right: 14px; top: 12px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); background: var(--yellow); font: 700 1.4rem/1 'Fredoka', sans-serif; box-shadow: 2px 2px 0 var(--ink); }
-.eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; font-weight: 800; color: var(--pink); margin: 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; font-weight: 800; color: var(--pink-ink); margin: 0; }
 h2 em { font-style: normal; color: var(--blue); }
 .stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 12px; }
 .stickers figure { margin: 0; text-align: center; }
@@ -198,7 +203,7 @@ h2 em { font-style: normal; color: var(--blue); }
 .keys { columns: 2; padding-left: 18px; } .keys li { margin-bottom: 4px; }
 .cmapimg { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .cmapimg span { padding: 4px 12px; border-radius: 999px; border: 3px solid var(--ink); font-weight: 800; font-size: .9rem; }
-.cmapimg .f { background: var(--blue); color: #fff; } .cmapimg .z { background: var(--orange); } .cmapimg .b { background: var(--yellow); } .cmapimg .j { background: var(--green); color: #fff; } .cmapimg .r { background: var(--red); color: #fff; }
+.cmapimg .f { background: #2563eb; color: #fff; } .cmapimg .z { background: var(--orange); } .cmapimg .b { background: var(--yellow); } .cmapimg .j { background: var(--green); } .cmapimg .r { background: var(--red-ink); color: #fff; }
 .clive { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
 .clive .ax, .clive .bt { font: 700 .75rem 'Fredoka', sans-serif; border: 2px solid var(--ink); border-radius: 8px; padding: 2px 6px; position: relative; min-width: 34px; text-align: center; overflow: hidden; }
 .clive .ax i { position: absolute; left: 0; bottom: 0; height: 4px; width: var(--v); background: var(--blue); }
@@ -253,7 +258,7 @@ body.hc { --muted: #000; --sky: #fff; --sky2: #fff; background: #fff; }
 body.hc .card, body.hc .chip, body.hc .samples button, body.hc .cb, body.hc dialog { background: #fff !important; color: #000 !important; border-width: 4px; }
 body.hc .chip[aria-pressed="true"], body.hc .samples button[aria-checked="true"], body.hc .seg button[aria-pressed="true"] { background: #000 !important; color: #ffeb3b !important; }
 body.hc .muted, body.hc small, body.hc .sface { color: #000 !important; }
-body.hc .console { background: #000; } body.hc .cstat, body.hc .knob small { color: #fff; }
+body.hc .console { background: #000; } body.hc .cstat, body.hc .console .knob small, body.hc .mag small { color: #fff !important; }
 body.hc a:not(.brand) { color: #0000c0; text-decoration: underline; }
 
 /* ---------------------------------------------------------------- take-home sticker */
@@ -274,7 +279,7 @@ body.hc a:not(.brand) { color: #0000c0; text-decoration: underline; }
 
 /* ---------------------------------------------------------------- kiosk: locked down, with an attract screen */
 body.kiosk { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-body.kiosk .how, body.kiosk .teach, body.kiosk footer, body.kiosk .chip.out { display: none !important; }
+body.kiosk .how, body.kiosk .teach, body.kiosk footer, body.kiosk .verline, body.kiosk .chip.out { display: none !important; }
 /* in the sticker book the pictures stay; only their download links are switched off */
 body.kiosk .stickers a { pointer-events: none; cursor: default; }
 body.kiosk input, body.kiosk textarea { -webkit-user-select: text; user-select: text; }
@@ -287,8 +292,8 @@ body.kiosk input, body.kiosk textarea { -webkit-user-select: text; user-select: 
 .attract h1 { font: 700 clamp(2rem, 6vw, 4.2rem)/1.1 'Fredoka', sans-serif; margin: 0; text-shadow: 0 4px 0 #0007; animation: pop .5s ease-out; }
 .attract p { font-size: clamp(1.1rem, 2.6vw, 1.7rem); margin: 0; color: #cfe3ff; font-weight: 700; }
 .atlangs { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
-.atlangs button { font: 700 clamp(1.1rem, 2.4vw, 1.6rem) 'Fredoka', sans-serif; padding: 12px 22px; border-radius: 999px; border: 4px solid #fff; background: var(--green); color: #fff; box-shadow: 0 6px 0 #0007; cursor: pointer; }
-.atlangs button:nth-child(2) { background: var(--orange); } .atlangs button:nth-child(3) { background: var(--blue); } .atlangs button:nth-child(4) { background: var(--pink); } .atlangs button:nth-child(5) { background: var(--purple); }
+.atlangs button { font: 700 clamp(1.2rem, 2.4vw, 1.6rem) 'Fredoka', sans-serif; padding: 12px 22px; border-radius: 999px; border: 4px solid #fff; background: var(--green); color: var(--ink); box-shadow: 0 6px 0 #0007; cursor: pointer; }
+.atlangs button:nth-child(2) { background: var(--orange); } .atlangs button:nth-child(3) { background: var(--blue); color: #fff; } .atlangs button:nth-child(4) { background: var(--pink); } .atlangs button:nth-child(5) { background: var(--purple); color: #fff; }
 .atdots i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; border: 2px solid #fff; opacity: .8; animation: fallz 6s linear infinite; }
 .atdots i:nth-child(1) { left: 0%; animation-delay: -0.00s; animation-duration: 4s; }
 .atdots i:nth-child(2) { left: 37%; animation-delay: -0.43s; animation-duration: 5s; }
@@ -311,7 +316,7 @@ body.kiosk input, body.kiosk textarea { -webkit-user-select: text; user-select: 
 /* ---------------------------------------------------------------- staff menu and PIN */
 dialog.small { max-width: min(92vw, 360px); } dialog.wide { max-width: min(96vw, 980px); }
 .pindots { font-size: 1.8rem; letter-spacing: .3em; min-height: 1.4em; text-align: center; margin: 4px 0; }
-.pinmsg { color: var(--red); text-align: center; min-height: 1.2em; margin: 0 0 8px; font-weight: 800; }
+.pinmsg { color: var(--red-ink); text-align: center; min-height: 1.2em; margin: 0 0 8px; font-weight: 800; }
 .pinpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .pinpad button { font: 700 1.6rem 'Fredoka', sans-serif; padding: 14px 0; border-radius: 16px; border: 3px solid var(--ink); background: #fff; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
 .pinpad button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
@@ -388,6 +393,14 @@ body.fit .lad { height: 230px; }
 
 /* short landscape screens (older iPads, 1280×800 tablets): drop the small hints so the porthole gets the room */
 @media (orientation: landscape) and (max-height: 800px) { body.fit .knob small, body.fit .col-scope .tiny { display: none; } }
+
+/* very short landscape windows (a 1366 x 768 Chromebook leaves the page about 650 px): the readouts and the colour
+   buttons move beside the porthole instead of under it, so the picture keeps its size */
+@media (orientation: landscape) and (max-height: 720px) and (min-width: 1000px) {
+  body.fit .viewer { grid-template: "p r" minmax(0, 1fr) "p c" auto "p t" auto / minmax(0, 1fr) minmax(170px, 230px); }
+  body.fit .readouts { grid-template-columns: 1fr; max-width: none; align-self: end; }
+  body.fit .palette { flex-wrap: wrap; justify-content: center; align-self: start; }
+}
 
 /* a kiosk never scrolls: the explanations below the lab are already hidden there */
 body.fit.kiosk { height: 100svh; overflow: hidden; }
