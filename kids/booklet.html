@@ -35,8 +35,8 @@
   /* the crew */
   .crew { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .crew div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; min-height: 236px; }
-  .crew div:nth-child(1) { background: #eafff1; } .crew div:nth-child(2) { background: #f3edff; } .crew div:nth-child(3) { background: #e8f1ff; }
-  .crew div:nth-child(4) { background: #ffeef4; } .crew div:nth-child(5) { background: #fff8dc; } .crew div:nth-child(6) { background: #f1fbd9; }
+  .crew div:nth-child(1) { background: #eafff1; } .crew div:nth-child(2) { background: #f3edff; } .crew div:nth-child(3) { background: #e6f8ff; }
+  .crew div:nth-child(4) { background: #e8f1ff; } .crew div:nth-child(5) { background: #fff0e0; } .crew div:nth-child(6) { background: #f1fbd9; }
   .crew small { display: block; font: 600 13px 'Fredoka', sans-serif; color: var(--muted); margin-bottom: 4px; }
   .crew p { margin: 0; font-size: 16px; }
 
@@ -60,7 +60,7 @@
   .order div { border: 3px solid var(--ink); border-radius: 16px; padding: 6px 4px 8px; }
   .order i { display: block; width: 34px; height: 34px; margin: 6px auto 0; border: 3px dashed var(--muted); border-radius: 8px; }
   .order b { font: 600 14px 'Fredoka', sans-serif; display: block; }
-  .draw { border: 3px dashed var(--muted); border-radius: 18px; height: 190px; }
+  .draw { border: 3px dashed var(--muted); border-radius: 18px; height: 165px; }
   .todo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
   .todo li { display: flex; gap: 10px; align-items: center; font: 600 17px 'Fredoka', sans-serif; }
   .todo svg { flex: none; }
@@ -108,7 +108,7 @@
       <circle cx="-12" cy="-28" r="3.2" fill="#1d2340"/><circle cx="14" cy="-28" r="3.2" fill="#1d2340"/>
       <path d="M-11 27 Q0 37 11 27" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>
     </symbol>
-    <symbol id="polly" viewBox="-60 -60 120 120">
+    <symbol id="pollen" viewBox="-60 -60 120 120">
       <g fill="#ff6b9a" stroke="#1d2340" stroke-width="4" stroke-linejoin="round">
         <path id="spk" d="M-8 -30 L0 -52 L8 -30Z"/>
         <use href="#spk" transform="rotate(30)"/><use href="#spk" transform="rotate(60)"/><use href="#spk" transform="rotate(90)"/><use href="#spk" transform="rotate(120)"/>
@@ -116,13 +116,29 @@
         <use href="#spk" transform="rotate(270)"/><use href="#spk" transform="rotate(300)"/><use href="#spk" transform="rotate(330)"/>
       </g>
       <circle r="34" fill="#ff6b9a" stroke="#1d2340" stroke-width="5"/>
-      <use href="#face"/>
+      <g fill="#c2185b"><circle cx="-12" cy="-10" r="4"/><circle cx="10" cy="-14" r="3.5"/><circle cx="14" cy="8" r="4"/><circle cx="-8" cy="12" r="3.5"/><circle cx="2" cy="-2" r="3"/></g>
     </symbol>
-    <symbol id="dot" viewBox="-60 -60 120 120">
+    <symbol id="atom" viewBox="-60 -60 120 120">
       <circle r="38" fill="#ffd23f" stroke="#1d2340" stroke-width="5"/>
-      <ellipse cx="-14" cy="-20" rx="10" ry="6" fill="#fff" opacity=".7" transform="rotate(-30 -14 -20)"/>
-      <use href="#face"/>
-      <path d="M30 -44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="-14" cy="-18" rx="11" ry="7" fill="#fff" opacity=".7" transform="rotate(-30 -14 -18)"/>
+    </symbol>
+    <symbol id="maggie" viewBox="-60 -60 120 120">
+      <circle r="46" fill="#ff8a1f" stroke="#1d2340" stroke-width="5"/>
+      <circle r="15" fill="#fff" stroke="#1d2340" stroke-width="5"/>
+      <path d="M-40 -18 A44 44 0 0 1 -18 -40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+      <path d="M-21 -37 l-4 -6 M-13 -39 v-7 M21 -37 l4 -6 M13 -39 v-7" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-13" cy="-29" r="7" fill="#fff" stroke="#1d2340" stroke-width="3"/><circle cx="13" cy="-29" r="7" fill="#fff" stroke="#1d2340" stroke-width="3"/>
+      <circle cx="-12" cy="-28" r="3.2" fill="#1d2340"/><circle cx="14" cy="-28" r="3.2" fill="#1d2340"/>
+      <path d="M-11 27 Q0 37 11 27" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>
+      <path d="M44 -50 v14 M37 -43 h14" stroke="#1d2340" stroke-width="4.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="puff" viewBox="-60 -60 120 120">
+      <path d="M-34 14 C-58 14 -58 -24 -44 -40" fill="none" stroke="#1d2340" stroke-width="13" stroke-linecap="round"/>
+      <path d="M-34 14 C-58 14 -58 -24 -44 -40" fill="none" stroke="#c7cde0" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-34" y="-34" width="72" height="82" rx="22" fill="#5ad1ff" stroke="#1d2340" stroke-width="5"/>
+      <path d="M-34 30 h72" stroke="#1d2340" stroke-width="4"/>
+      <g fill="#fff" stroke="#1d2340" stroke-width="3"><circle cx="20" cy="-48" r="7"/><circle cx="36" cy="-54" r="5"/><circle cx="47" cy="-46" r="3.5"/></g>
+      <g transform="translate(2 0)"><use href="#face"/></g>
     </symbol>
     <symbol id="glow" viewBox="-60 -60 120 120">
       <path d="M0 -58 v10 M-40 -50 l6 8 M40 -50 l-6 8" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
@@ -147,12 +163,12 @@
   <p class="kick" style="margin-top:10px">An Electron Explorer booklet · Book 1</p>
   <h1>Zip <b>and Friends</b></h1>
   <p class="sub">A trip to the world too small to see</p>
-  <svg viewBox="0 0 600 520" width="600" height="520" style="margin-top:40px" role="img" aria-label="Zip the electron flying with Tip, Lenny, Polly, Dot and Glow">
+  <svg viewBox="0 0 600 520" width="600" height="520" style="margin-top:40px" role="img" aria-label="Zip the electron flying with Tip, Lenny, Maggie, Puff and Glow">
     <path d="M70 250 C160 120 420 90 540 230" fill="none" stroke="#1d2340" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
     <use href="#tip" x="20" y="150" width="130" height="130"/>
     <use href="#lenny" x="80" y="330" width="150" height="150"/>
-    <use href="#polly" x="250" y="350" width="150" height="150"/>
-    <use href="#dot" x="420" y="330" width="130" height="130"/>
+    <use href="#maggie" x="250" y="350" width="150" height="150"/>
+    <use href="#puff" x="420" y="330" width="140" height="140"/>
     <use href="#glow" x="450" y="150" width="140" height="140"/>
     <use href="#zip" x="180" y="60" width="260" height="250"/>
   </svg>
@@ -167,9 +183,9 @@
   <div class="crew">
     <div><svg width="96" height="96"><use href="#zip"/></svg><span><h3>Zip</h3><small>the electron</small><p>I’m tiny, I’m fast, and I never sit still. I’m the one who goes exploring.</p></span></div>
     <div><svg width="96" height="96"><use href="#tip"/></svg><span><h3>Tip</h3><small>the electron gun</small><p>I’m the sharp point at the top. I send Zip flying down the tube!</p></span></div>
-    <div><svg width="96" height="96"><use href="#lenny"/></svg><span><h3>Lenny</h3><small>the lens</small><p>I’m a magnet shaped like a ring. I steer the electrons until the picture is sharp.</p></span></div>
-    <div><svg width="96" height="96"><use href="#polly"/></svg><span><h3>Polly</h3><small>the pollen grain</small><p>I ride on bees from flower to flower. Wait until you see my spikes up close!</p></span></div>
-    <div><svg width="96" height="96"><use href="#dot"/></svg><span><h3>Dot</h3><small>the gold atom</small><p>I’m one single atom of gold. It takes a LOT of us to make a ring.</p></span></div>
+    <div><svg width="96" height="96"><use href="#puff"/></svg><span><h3>Puff</h3><small>the vacuum pump</small><p>I suck every bit of air out of the tube, so nothing gets in Zip’s way.</p></span></div>
+    <div><svg width="96" height="96"><use href="#lenny"/></svg><span><h3>Lenny</h3><small>the focusing lens</small><p>I’m a magnet shaped like a ring. I steer the electrons until the picture is sharp.</p></span></div>
+    <div><svg width="96" height="96"><use href="#maggie"/></svg><span><h3>Maggie</h3><small>the magnifying lens</small><p>I’m a magnet too. I spread the electrons out and make tiny things look HUGE.</p></span></div>
     <div><svg width="96" height="96"><use href="#glow"/></svg><span><h3>Glow</h3><small>the screen</small><p>I light up wherever electrons land. That’s how you get a picture.</p></span></div>
   </div>
   <div class="pn">2</div>
@@ -180,13 +196,13 @@
   <p class="kick">Chapter 1</p>
   <h2>Why can’t we see atoms?</h2>
   <div class="row" style="margin-bottom:12px">
-    <svg width="120" height="116"><use href="#dot"/></svg>
-    <div class="say big">“Zip, I’m sitting right here on this gold ring,” said Dot. “Why does nobody ever see me?”</div>
+    <svg width="120" height="116"><use href="#maggie"/></svg>
+    <div class="say big">“Zip, this gold ring is made of atoms,” said Maggie. “So why has nobody ever seen one with their eyes?”</div>
   </div>
   <p class="big">Your eyes see with <b>light</b>. Light travels in waves, like ripples on a pond.</p>
   <p class="big">Anything much smaller than a ripple gets lost in the blur. It is like trying to feel a grain of sand while wearing thick mittens.</p>
   <div class="row" style="margin:12px 0">
-    <div class="say big">“My waves are more than <b>100,000 times shorter</b> than light’s,” said Zip. “Small enough to find you, Dot!”</div>
+    <div class="say big">“My waves are more than <b>100,000 times shorter</b> than light’s,” said Zip. “Small enough to find a single atom!”</div>
     <svg width="124" height="120"><use href="#zip"/></svg>
   </div>
   <svg viewBox="0 0 600 70" width="600" height="70" aria-hidden="true">
@@ -198,10 +214,10 @@
   <h3 style="margin-top:10px">How many fit across one hair?</h3>
   <div class="ladder">
     <div><svg viewBox="0 0 60 60"><use href="#hair"/></svg><b>A hair</b><span>You can just see it.</span></div>
-    <div><svg viewBox="0 0 60 60"><use href="#polly"/></svg><b>Pollen</b><span>About 4 across a hair.</span></div>
+    <div><svg viewBox="0 0 60 60"><use href="#pollen"/></svg><b>Pollen</b><span>About 4 across a hair.</span></div>
     <div><svg viewBox="0 0 60 60"><use href="#bact"/></svg><b>Bacteria</b><span>About 50 across a hair.</span></div>
     <div><svg viewBox="0 0 60 60"><use href="#virus"/></svg><b>A virus</b><span>About 1,000 across a hair.</span></div>
-    <div><svg viewBox="0 0 60 60"><use href="#dot"/></svg><b>An atom</b><span>About 350,000 across a hair!</span></div>
+    <div><svg viewBox="0 0 60 60"><use href="#atom"/></svg><b>An atom</b><span>About 350,000 across a hair!</span></div>
   </div>
   <div class="pn">3</div>
 </section>
@@ -211,7 +227,7 @@
   <p class="kick">Chapter 2</p>
   <h2>Zip’s ride down the microscope</h2>
   <div class="scope">
-    <svg viewBox="0 0 230 760" width="230" height="760" role="img" aria-label="The microscope from top to bottom: Tip, a lens, the sample, another lens, and the screen">
+    <svg viewBox="0 0 230 760" width="230" height="760" role="img" aria-label="The microscope from top to bottom: Tip, Puff at the side, Lenny, the sample, Maggie, and Glow">
       <rect x="40" y="20" width="150" height="700" rx="26" fill="#eef4ff" stroke="#1d2340" stroke-width="5"/>
       <path d="M115 130 L80 250 L115 380 L150 250Z" fill="#bbf7d0" opacity=".9"/>
       <path d="M115 380 L60 660 H170Z" fill="#bbf7d0" opacity=".9"/>
@@ -219,11 +235,12 @@
       <g fill="#4ade80" stroke="#1d2340" stroke-width="2.5"><circle cx="115" cy="160" r="7"/><circle cx="104" cy="205" r="7"/><circle cx="124" cy="300" r="7"/><circle cx="110" cy="440" r="7"/><circle cx="130" cy="545" r="7"/><circle cx="92" cy="600" r="7"/></g>
       <use href="#lenny" x="50" y="185" width="130" height="130"/>
       <rect x="62" y="372" width="106" height="14" rx="5" fill="#ff6b9a" stroke="#1d2340" stroke-width="4"/>
-      <use href="#lenny" x="50" y="420" width="130" height="130"/>
+      <use href="#maggie" x="50" y="420" width="130" height="130"/>
+      <use href="#puff" x="158" y="112" width="70" height="70"/>
       <use href="#glow" x="50" y="620" width="130" height="130"/>
       <g font-family="Fredoka, sans-serif" font-weight="700" font-size="17" fill="#1d2340">
         <g id="num"><circle cx="20" cy="80" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="86" text-anchor="middle">1</text></g>
-        <circle cx="210" cy="150" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="210" y="156" text-anchor="middle">2</text>
+        <circle cx="210" cy="92" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="210" y="98" text-anchor="middle">2</text>
         <circle cx="20" cy="250" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="256" text-anchor="middle">3</text>
         <circle cx="20" cy="379" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="385" text-anchor="middle">4</text>
         <circle cx="20" cy="685" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="691" text-anchor="middle">5</text>
@@ -232,10 +249,10 @@
     <div>
       <ol class="steps">
         <li><b>Whoosh!</b> Tip shoots Zip and millions of other electrons down the tube. Together they make a <b>beam</b>.</li>
-        <li><b>No air allowed.</b> A pump sucks the air out. Air would bump the electrons off course.</li>
+        <li><b>No air allowed.</b> Puff sucks the air out of the tube. Air would bump the electrons off course.</li>
         <li><b>Squeeze!</b> Lenny’s magnet bends the electrons’ paths and aims the beam at the sample.</li>
         <li><b>Straight through.</b> The sample is sliced thinner than you can imagine. Most electrons fly through it. Heavy atoms knock some of them aside.</li>
-        <li><b>Ta-da!</b> A second lens spreads the electrons out to make the picture BIG. Glow shines where many electrons land and stays dark where few do.</li>
+        <li><b>Ta-da!</b> Maggie spreads the electrons out to make the picture BIG. Glow shines where many electrons land and stays dark where few do.</li>
       </ol>
       <div class="row" style="margin-top:14px">
         <svg width="92" height="92"><use href="#lenny"/></svg>
@@ -259,7 +276,7 @@
   <h2 style="margin-top:16px">Sharp or fuzzy?</h2>
   <p>Lenny mixed up the focus. In each box, circle the picture that is <b>sharp</b>.</p>
   <div class="pair">
-    <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#polly" x="5" y="5" width="80" height="80" filter="url(#blur)"/><use href="#polly" x="95" y="5" width="80" height="80"/></svg><figcaption>Pollen</figcaption></figure>
+    <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#pollen" x="5" y="5" width="80" height="80" filter="url(#blur)"/><use href="#pollen" x="95" y="5" width="80" height="80"/></svg><figcaption>Pollen</figcaption></figure>
     <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#hex" x="2" y="12" width="84" height="66"/><use href="#hex" x="94" y="12" width="84" height="66" filter="url(#blur)"/></svg><figcaption>Graphene</figcaption></figure>
     <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#virus" x="5" y="5" width="80" height="80" filter="url(#blur)"/><use href="#virus" x="95" y="5" width="80" height="80"/></svg><figcaption>A virus</figcaption></figure>
   </div>
@@ -274,14 +291,14 @@
   <div class="order">
     <div><svg viewBox="0 0 60 60" height="58"><use href="#bact"/></svg><b>Bacteria</b><i></i></div>
     <div><svg viewBox="0 0 60 60" height="58"><use href="#hair"/></svg><b>A hair</b><i></i></div>
-    <div><svg viewBox="0 0 60 60" height="58"><use href="#dot"/></svg><b>An atom</b><i></i></div>
-    <div><svg viewBox="0 0 60 60" height="58"><use href="#polly"/></svg><b>Pollen</b><i></i></div>
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#atom"/></svg><b>An atom</b><i></i></div>
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#pollen"/></svg><b>Pollen</b><i></i></div>
     <div><svg viewBox="0 0 60 60" height="58"><use href="#virus"/></svg><b>A virus</b><i></i></div>
   </div>
   <h2 style="margin-top:20px">Find the odd atom</h2>
   <div class="row">
     <svg id="atoms" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="Rows of gold atoms; one is different"></svg>
-    <div class="say">“These are my brothers and sisters, lined up in neat rows. But one atom is <b>not gold</b>. It is a little smaller. Circle it!”<br><svg width="70" height="70" style="float:right"><use href="#dot"/></svg></div>
+    <div class="say">“I made these gold atoms look a million times bigger. See how they line up in neat rows? But one atom is <b>not gold</b>. It is a little smaller. Circle it!”<br><svg width="70" height="70" style="float:right"><use href="#maggie"/></svg></div>
   </div>
   <h2 style="margin-top:20px">Invent a tiny thing</h2>
   <p>What might be hiding on a leaf, a coin or your sleeve? Draw what Zip could find there.</p>
@@ -325,7 +342,7 @@
 <section class="page grown">
   <p class="kick">For grown-ups</p>
   <h2>What is true in this book</h2>
-  <p>Zip and friends are cartoons, but the science is real. This is a transmission electron microscope, the kind that sees through a very thin sample.</p>
+  <p>Zip and friends are cartoons, but every one of them is a real part of the microscope, and the science is real. This is a transmission electron microscope, the kind that sees through a very thin sample.</p>
   <ul>
     <li><b>Why electrons:</b> a microscope cannot show details much smaller than the wavelength it uses. Visible light is about 400 to 700 nanometres. The electrons in these microscopes are a few thousandths of a nanometre.</li>
     <li><b>The gun, the vacuum and the lenses</b> work as described. The lenses are electromagnets; changing their current changes the focus.</li>
@@ -334,7 +351,7 @@
   <h3>What we simplified</h3>
   <ul>
     <li>Electrons have no colour, no face and no fixed size. They are not little green balls.</li>
-    <li>Real microscopes have more lenses than the two drawn here, and the picture usually lands on a camera.</li>
+    <li>Real microscopes have more lenses than Lenny and Maggie, and the picture usually lands on a camera.</li>
     <li>Living things cannot go inside: there is no air, and samples must be dried or frozen first.</li>
   </ul>
   <h3>Answers</h3>
