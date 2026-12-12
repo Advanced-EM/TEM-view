@@ -73,7 +73,7 @@ export const defaultState = () => ({
   // the kinetics' calibration (calibrate.js): 'published' (default), 'none' (the defaults) or 'user' (calibProfile)
   calib: 'published', calibProfile: null,
   bsOn: false, bsLayout: 'two', bsGap: 5, bsMat: 'semi', bsMode: 'V', bsWave: 'dc', bsV: 0, bsI: 0, bsRate: 1, bsLimit: 100, bsRc: 100, bsRs: 50, bsLeak: 1e9, bsEbd: 30, bsStray: true,
-  // where the 4D-STEM scan and tomography run in a browser with WebGPU: 'auto' (the GPU, gpu.js) | 'off' (JS)
+  // where the 4D-STEM scan, ptychography (ePIE, MS-ePIE) and tomography run in a browser with WebGPU: 'auto' (the GPU, gpu.js) | 'off' (JS)
   gpu: 'auto',
   // acquisition plan overrides by technique (footprint.js): scan size, detector pixels, bit depth, dwell, ...
   plan: {},

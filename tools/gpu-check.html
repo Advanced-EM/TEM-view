@@ -55,6 +55,68 @@ async function run() {
     check(`4D-STEM multislice ${geom.N}² positions, ${Ks} slices, ${n4}² window`, e < 1e-4, `rel err ${e.toExponential(1)}`);
   }
 
+  // ---- ptychography: ePIE and MS-ePIE (a few iterations, the same seeded order) against kernels.epieStep / msStep
+  // ptyData(): a 4D data set from the JS multislice; ?big=1 also times the exhibit's size (40², 64² window)
+  const ptyData = (N, n4, gridN, Ks, step) => {
+    const dx = 0.25, lam = 0.0251, dz = 2, r = K.mulberry32(5);
+    const slices = Array.from({ length: Ks }, () => { const re = new Float32Array(gridN * gridN), im = new Float32Array(gridN * gridN); for (let i = 0; i < re.length; i++) { const ph = 0.5 * r(); re[i] = Math.cos(ph); im[i] = Math.sin(ph); } return { re, im }; });
+    const prop = { re: new Float32Array(n4 * n4), im: new Float32Array(n4 * n4) }, pr = new Float32Array(n4 * n4), pi = new Float32Array(n4 * n4);
+    for (let y = 0; y < n4; y++) for (let x = 0; x < n4; x++) {
+      const kx = (x < n4 / 2 ? x : x - n4) / (n4 * dx), ky = (y < n4 / 2 ? y : y - n4) / (n4 * dx), ph = -Math.PI * lam * dz * (kx * kx + ky * ky);
+      prop.re[y * n4 + x] = Math.cos(ph); prop.im[y * n4 + x] = Math.sin(ph);
+      // a Gaussian envelope with a random phase (a diffuser probe): its spectrum stays far above single-precision
+      // rounding everywhere. (With a smooth probe, the model's far tails are rounding noise in Float32 and exact in
+      // Float64, and the modulus step scales that noise up to the measured amplitude: the two reconstructions are
+      // then equally valid but not comparable point by point; ?big=1 compares their convergence instead.)
+      const r2 = (x - n4 / 2) ** 2 + (y - n4 / 2) ** 2, a = Math.exp(-r2 / (n4 * 2)), th = 2 * Math.PI * r();
+      pr[y * n4 + x] = a * Math.cos(th); pi[y * n4 + x] = a * Math.sin(th);
+    }
+    const geom = { N, n4, gridN, dx, step, scan: N * step, K: Ks, dz }, data = new Float32Array(N * N * n4 * n4);
+    K.fdStep(K.fdInit({ geom, slices, prop, pr, pi }, data), 1e9, () => 0);
+    return { geom, prop, pr, pi, data };
+  };
+  for (const kind of ['epie', 'msepie']) {
+    const d = ptyData(6, 32, 96, 3, 1.5), iters = 3, job = { kind, geom: d.geom, pr: d.pr, pi: d.pi, prop: d.prop };
+    const init = (T) => (kind === 'epie' ? K.epieInit(T, d.geom, d.pr, d.pi, 1234) : K.msInit(T, d.geom, 99));
+    const ref = init({}), got = init({});
+    ref.maxIter = got.maxIter = iters;
+    while (kind === 'epie' ? K.epieStep(ref, d.geom, d.pr, d.pi, d.data, 1e9, () => 0) && ref.iter < iters : K.msStep(ref, d.geom, d.pr, d.pi, d.prop, d.data, 1e9, () => 0) && ref.iter < iters);
+    const r = g.ptycho(job, d.data, got);
+    while (await r.step(got, 1e9));
+    await r.readObject(got); r.destroy();
+    const objs = (T) => (kind === 'epie' ? [[T.re, T.im]] : T.O.map((o) => [o.re, o.im]));
+    const go = objs(got), e = Math.max(...objs(ref).map(([re, im], k) => Math.max(relErr(go[k][0], re), relErr(go[k][1], im))));
+    const eh = Math.max(...ref.errHist.map((v, i) => Math.abs(v - got.errHist[i]) / v));
+    check(`${kind === 'epie' ? 'ePIE' : 'MS-ePIE (3 slices)'} 6² positions, 32² window, ${iters} iterations`, got.iter === iters && e < 1e-3 && eh < 1e-3, `rel err ${e.toExponential(1)}, error history ${eh.toExponential(1)}`);
+  }
+  // the worker runs ePIE on the GPU (gpu: true) and gives the inline result
+  {
+    const d = ptyData(5, 32, 80, 2, 1.5), wb = new WorkerBackend(new URL('../js/compute-worker.js', location.href));
+    const job = { kind: 'epie', geom: d.geom, pr: d.pr, pi: d.pi, seed: 7, gpu: true };
+    const outW = {}, tw = wb.run(job, { data: d.data, out: outW });
+    while (!tw.finished) { await new Promise((res) => setTimeout(res, 20)); tw.pump(25); }
+    const outI = {}, ti = new InlineBackend().run({ ...job, gpu: false }, { data: d.data, out: outI });
+    while (!ti.finished) ti.pump(1e9);
+    const e = Math.max(relErr(outW.re, outI.re), relErr(outW.im, outI.im));
+    check(`worker ePIE job on ${tw.device}`, tw.device !== 'cpu' && tw.device === wb.gpu && outW.iter === outI.iter && e < 1e-2, `${outW.iter} iterations, rel err ${e.toExponential(1)}`);
+    wb.terminate();
+  }
+  if (q.has('big')) {
+    const d = ptyData(40, 64, 312, 3, 1.5);
+    for (const kind of ['epie', 'msepie']) {
+      const T = kind === 'epie' ? K.epieInit({}, d.geom, d.pr, d.pi, 1) : K.msInit({}, d.geom, 1), job = { kind, geom: d.geom, pr: d.pr, pi: d.pi, prop: d.prop };
+      const r = g.ptycho(job, d.data, T), it = 3;
+      T.maxIter = 1; await r.step(T, 1e9); // warm-up (pipeline, chunk size)
+      T.maxIter = 1 + it; let a = t0(); await r.step(T, 1e9); const tG = (t0() - a) / it; r.destroy();
+      const J = kind === 'epie' ? K.epieInit({}, d.geom, d.pr, d.pi, 1) : K.msInit({}, d.geom, 1);
+      J.maxIter = 1 + it; a = t0();
+      if (kind === 'epie') K.epieStep(J, d.geom, d.pr, d.pi, d.data, 1e9, t0); else K.msStep(J, d.geom, d.pr, d.pi, d.prop, d.data, 1e9, t0);
+      const tJ = (t0() - a) / (1 + it), conv = Math.max(...J.errHist.map((v, i) => Math.abs(T.errHist[i] / v - 1)));
+      log(`${kind} 40² positions, 64² window: GPU ${tG.toFixed(0)} ms/iteration, JS ${tJ.toFixed(0)} ms/iteration (${(tJ / tG).toFixed(1)}×); error history GPU ${T.errHist.map((v) => v.toPrecision(4))} JS ${J.errHist.map((v) => v.toPrecision(4))}`);
+      checks.push({ name: `${kind} 40²/64², ${1 + it} iterations: the same convergence`, ok: conv < 0.05, detail: { gpu_ms: tG, js_ms: tJ, errHistDiff: conv } });
+    }
+  }
+
   // ---- tomography: WBP and SIRT against tomo.js
   {
     const ph = TOMO.beadPhantom(48), angles = TOMO.tilts('linear', 60, 3);

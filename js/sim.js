@@ -1162,7 +1162,7 @@ export class Sim {
     const f = this.fd;
     this.msTask?.cancel();
     this.mpty = { fd: f };
-    this.msJob = { kind: 'msepie', geom: f.geom, pr: f.pr, pi: f.pi, prop: f.prop, seed: 99, dataset: this.fdTask?.id };
+    this.msJob = { kind: 'msepie', geom: f.geom, pr: f.pr, pi: f.pi, prop: f.prop, seed: 99, dataset: this.fdTask?.id, gpu: this.S.gpu !== 'off' };
     this.msTask = this.compute.run(this.msJob, { data: f.data, out: this.mpty });
   }
   stepMSPtycho(budget) {
@@ -1192,7 +1192,7 @@ export class Sim {
     const f = this.fd;
     this.ptyTask?.cancel();
     this.pty = { fd: f };
-    this.ptyJob = { kind: 'epie', geom: f.geom, pr: f.pr, pi: f.pi, seed: 1234, dataset: this.fdTask?.id };
+    this.ptyJob = { kind: 'epie', geom: f.geom, pr: f.pr, pi: f.pi, seed: 1234, dataset: this.fdTask?.id, gpu: this.S.gpu !== 'off' };
     this.ptyTask = this.compute.run(this.ptyJob, { data: f.data, out: this.pty });
   }
   stepPtycho(budget) {
