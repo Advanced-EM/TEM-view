@@ -150,6 +150,7 @@ all('[data-spot]', (svg) => {
 });
 
 // ---------------------------------------------------------------- the bar above the pages
-document.body.insertAdjacentHTML('afterbegin', `<div class="bar"><button id="printBtn">🖨️ Print this book</button><a href="./">📚 All the books</a><a href="../">▶ Play Electron Explorer</a></div>
+const PDF = { 'pk.html': '2-pre-k', 'k.html': '3-kindergarten', 'grade1.html': '4-grade-1', 'grade2.html': '5-grade-2', 'grade3.html': '6-grade-3' }[location.pathname.split('/').pop()];
+document.body.insertAdjacentHTML('afterbegin', `<div class="bar"><button id="printBtn">🖨️ Print this book</button>${PDF ? `<a href="pdf/zip-and-friends-${PDF}.pdf" download>⬇ PDF</a>` : ''}<a href="./">📚 All the books</a><a href="../">▶ Play Electron Explorer</a></div>
 <p class="hint">Eight pages. Print one page per sheet, or choose “Booklet” in your printer’s settings to fold it into a small book.</p>`);
 document.getElementById('printBtn').onclick = () => print();
