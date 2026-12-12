@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Roberto dos Reis">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zip and Friends: a trip to the world too small to see</title>
+<meta name="description" content="A printable eight-page booklet for children: Zip the electron and friends explain how an electron microscope sees things too small for eyes, with a maze, puzzles and an explorer badge.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ink: #1d2340; --muted: #5a6285; --blue: #3b82f6; --yellow: #ffd23f; --green: #4ade80; --pink: #ff6b9a; --purple: #8b5cf6; --sky: #e9f5ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.45 'Nunito', system-ui, sans-serif; color: var(--ink); background: #dfe9fb; }
+  h1, h2, h3, .f { font-family: 'Fredoka', 'Nunito', sans-serif; }
+  h1 { font-size: 58px; line-height: 1; margin: 0; } h2 { font-size: 30px; margin: 0 0 10px; line-height: 1.1; } h3 { font-size: 19px; margin: 0 0 2px; }
+  p { margin: 0 0 10px; }
+  .bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 14px; }
+  .bar button, .bar a { font: 700 15px 'Fredoka', sans-serif; border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 5px 14px; cursor: pointer; color: var(--ink); text-decoration: none; }
+  .hint { text-align: center; color: var(--muted); font-size: 14px; margin: -4px 12px 14px; }
+  /* one page: 180 mm × 249 mm, which fits both Letter and A4 with 12 mm margins */
+  .page { position: relative; width: 680px; height: 940px; margin: 0 auto 26px; padding: 34px 38px 44px; background: #fff; border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; }
+  .pn { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font: 600 13px 'Fredoka', sans-serif; color: var(--muted); }
+  .kick { font: 700 14px 'Fredoka', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #2457c5; margin: 0 0 4px; }
+  .say { position: relative; background: #fffbe6; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; }
+  .row { display: flex; gap: 16px; align-items: center; } .row > svg { flex: none; }
+  .big { font-size: 20px; }
+  .muted { color: var(--muted); } .small { font-size: 14px; }
+  .line { display: inline-block; border-bottom: 2px solid var(--ink); min-width: 220px; height: 1.2em; vertical-align: bottom; }
+
+  /* cover */
+  .cover { background: linear-gradient(170deg, #e9f5ff, #fdf3ff); text-align: center; }
+  .cover h1 b { color: var(--blue); } .cover .sub { font: 600 24px 'Fredoka', sans-serif; margin: 10px 0 0; }
+  .cover .belongs { position: absolute; left: 38px; right: 38px; bottom: 48px; font: 600 18px 'Fredoka', sans-serif; }
+
+  /* the crew */
+  .crew { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .crew div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; min-height: 236px; }
+  .crew div:nth-child(1) { background: #eafff1; } .crew div:nth-child(2) { background: #f3edff; } .crew div:nth-child(3) { background: #e8f1ff; }
+  .crew div:nth-child(4) { background: #ffeef4; } .crew div:nth-child(5) { background: #fff8dc; } .crew div:nth-child(6) { background: #f1fbd9; }
+  .crew small { display: block; font: 600 13px 'Fredoka', sans-serif; color: var(--muted); margin-bottom: 4px; }
+  .crew p { margin: 0; font-size: 16px; }
+
+  /* the size ladder */
+  .ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; text-align: center; }
+  .ladder div { border: 3px solid var(--ink); border-radius: 16px; padding: 8px 6px; background: var(--sky); }
+  .ladder b { display: block; font-family: 'Fredoka', sans-serif; font-size: 16px; } .ladder span { font-size: 13.5px; line-height: 1.25; display: block; }
+  .ladder svg { height: 62px; }
+
+  /* the microscope */
+  .scope { display: grid; grid-template-columns: 230px 1fr; gap: 18px; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 0 44px; margin: 0 0 12px; min-height: 36px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border: 3px solid var(--ink); border-radius: 50%; background: var(--yellow); font: 700 17px/26px 'Fredoka', sans-serif; text-align: center; }
+
+  /* puzzles */
+  .pair { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+  .pair figure { margin: 0; border: 3px solid var(--ink); border-radius: 16px; padding: 8px; }
+  .pair figcaption { font: 600 14px 'Fredoka', sans-serif; }
+  .order { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center; }
+  .order div { border: 3px solid var(--ink); border-radius: 16px; padding: 6px 4px 8px; }
+  .order i { display: block; width: 34px; height: 34px; margin: 6px auto 0; border: 3px dashed var(--muted); border-radius: 8px; }
+  .order b { font: 600 14px 'Fredoka', sans-serif; display: block; }
+  .draw { border: 3px dashed var(--muted); border-radius: 18px; height: 190px; }
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .todo li { display: flex; gap: 10px; align-items: center; font: 600 17px 'Fredoka', sans-serif; }
+  .todo svg { flex: none; }
+  .badge { border: 4px solid var(--ink); border-radius: 22px; padding: 16px 18px; background: linear-gradient(170deg, #fff8dc, #ffeef4); text-align: center; }
+  .qr { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; }
+  .qr canvas { width: 150px; height: 150px; image-rendering: pixelated; border: 3px solid var(--ink); border-radius: 12px; padding: 6px; background: #fff; }
+  .grown h3 { margin-top: 12px; } .grown p, .grown li { font-size: 14.5px; } .grown ul { margin: 0 0 8px; padding-left: 20px; }
+
+  @media (max-width: 720px) { .page { zoom: .74; } } @media (max-width: 540px) { .page { zoom: .54; } } @media (max-width: 400px) { .page { zoom: .47; } }
+  @media print {
+    body { background: #fff; } .bar, .hint { display: none; }
+    .page { zoom: 1; border: 0; border-radius: 0; margin: 0 auto; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page:last-child { break-after: auto; }
+    @page { margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+
+<!-- the characters, drawn once and reused on every page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="face">
+      <circle cx="-13" cy="-6" r="8.5" fill="#fff" stroke="#1d2340" stroke-width="3.5"/><circle cx="13" cy="-6" r="8.5" fill="#fff" stroke="#1d2340" stroke-width="3.5"/>
+      <circle cx="-11" cy="-5" r="4" fill="#1d2340"/><circle cx="15" cy="-5" r="4" fill="#1d2340"/>
+      <path d="M-13 12 Q0 25 13 12" fill="none" stroke="#1d2340" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <symbol id="zip" viewBox="-64 -60 124 120">
+      <path d="M-52 18 h-6 M-54 4 h-8 M-50 30 h-4" stroke="#4ade80" stroke-width="5" stroke-linecap="round"/>
+      <circle r="40" fill="#4ade80" stroke="#1d2340" stroke-width="5"/>
+      <ellipse cx="-14" cy="-20" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 -14 -20)"/>
+      <use href="#face"/>
+      <text x="0" y="-26" text-anchor="middle" font-size="18" font-weight="800" fill="#1d2340" font-family="Fredoka, sans-serif">−</text>
+    </symbol>
+    <symbol id="tip" viewBox="-60 -60 120 120">
+      <path d="M-30 -50 h60 v40 L0 46 L-30 -10 Z" fill="#8b5cf6" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-12 50 l-6 8 M0 53 v9 M12 50 l6 8" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+      <g transform="translate(0 -22) scale(.85)"><use href="#face"/></g>
+    </symbol>
+    <symbol id="lenny" viewBox="-60 -60 120 120">
+      <circle r="46" fill="#3b82f6" stroke="#1d2340" stroke-width="5"/>
+      <circle r="15" fill="#fff" stroke="#1d2340" stroke-width="5"/>
+      <path d="M-40 -18 A44 44 0 0 1 -18 -40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+      <circle cx="-13" cy="-29" r="7" fill="#fff" stroke="#1d2340" stroke-width="3"/><circle cx="13" cy="-29" r="7" fill="#fff" stroke="#1d2340" stroke-width="3"/>
+      <circle cx="-12" cy="-28" r="3.2" fill="#1d2340"/><circle cx="14" cy="-28" r="3.2" fill="#1d2340"/>
+      <path d="M-11 27 Q0 37 11 27" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="polly" viewBox="-60 -60 120 120">
+      <g fill="#ff6b9a" stroke="#1d2340" stroke-width="4" stroke-linejoin="round">
+        <path id="spk" d="M-8 -30 L0 -52 L8 -30Z"/>
+        <use href="#spk" transform="rotate(30)"/><use href="#spk" transform="rotate(60)"/><use href="#spk" transform="rotate(90)"/><use href="#spk" transform="rotate(120)"/>
+        <use href="#spk" transform="rotate(150)"/><use href="#spk" transform="rotate(180)"/><use href="#spk" transform="rotate(210)"/><use href="#spk" transform="rotate(240)"/>
+        <use href="#spk" transform="rotate(270)"/><use href="#spk" transform="rotate(300)"/><use href="#spk" transform="rotate(330)"/>
+      </g>
+      <circle r="34" fill="#ff6b9a" stroke="#1d2340" stroke-width="5"/>
+      <use href="#face"/>
+    </symbol>
+    <symbol id="dot" viewBox="-60 -60 120 120">
+      <circle r="38" fill="#ffd23f" stroke="#1d2340" stroke-width="5"/>
+      <ellipse cx="-14" cy="-20" rx="10" ry="6" fill="#fff" opacity=".7" transform="rotate(-30 -14 -20)"/>
+      <use href="#face"/>
+      <path d="M30 -44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff" stroke="#1d2340" stroke-width="2.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="glow" viewBox="-60 -60 120 120">
+      <path d="M0 -58 v10 M-40 -50 l6 8 M40 -50 l-6 8" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-14 30 h28 l6 20 h-40z" fill="#c7cde0" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="-48" y="-36" width="96" height="68" rx="16" fill="#d9f99d" stroke="#1d2340" stroke-width="5"/>
+      <g transform="translate(0 -3)"><use href="#face"/></g>
+    </symbol>
+    <symbol id="star" viewBox="-12 -12 24 24"><path d="M0 -10 L3 -3 10 -3 4.5 1.5 6.5 9 0 4.5 -6.5 9 -4.5 1.5 -10 -3 -3 -3Z" fill="#fff" stroke="#1d2340" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="hair" viewBox="0 0 60 60"><path d="M8 54 C20 40 20 22 34 10 S52 6 54 4" fill="none" stroke="#7a4a21" stroke-width="9" stroke-linecap="round"/></symbol>
+    <symbol id="bact" viewBox="0 0 60 60"><rect x="6" y="20" width="48" height="22" rx="11" fill="#5ad1ff" stroke="#1d2340" stroke-width="4"/><path d="M54 31 q8 -8 4 -16 M6 31 q-6 6 -2 14" fill="none" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="virus" viewBox="-30 -30 60 60"><g stroke="#1d2340" stroke-width="3" stroke-linecap="round"><path id="vs" d="M0 -14 v-10"/><use href="#vs" transform="rotate(45)"/><use href="#vs" transform="rotate(90)"/><use href="#vs" transform="rotate(135)"/><use href="#vs" transform="rotate(180)"/><use href="#vs" transform="rotate(225)"/><use href="#vs" transform="rotate(270)"/><use href="#vs" transform="rotate(315)"/></g><path d="M0 -15 L13 -7.5 13 7.5 0 15 -13 7.5 -13 -7.5Z" fill="#8b5cf6" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/></symbol>
+    <symbol id="hex" viewBox="0 0 96 68"><path d="M15 5 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15z M41 5 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15z M67 5 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15z M28 27.5 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15z M54 27.5 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15z M80 27.5 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15z" fill="#e9f5ff" stroke="#1d2340" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+    <filter id="blur"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+</svg>
+
+<div class="bar"><button id="print">🖨️ Print the booklet</button><a href="./">▶ Play Electron Explorer</a></div>
+<p class="hint">Eight pages. Print one page per sheet, or choose “Booklet” in your printer’s settings to fold it into a small book.</p>
+
+<!-- 1 · cover -->
+<section class="page cover">
+  <p class="kick" style="margin-top:10px">An Electron Explorer booklet · Book 1</p>
+  <h1>Zip <b>and Friends</b></h1>
+  <p class="sub">A trip to the world too small to see</p>
+  <svg viewBox="0 0 600 520" width="600" height="520" style="margin-top:40px" role="img" aria-label="Zip the electron flying with Tip, Lenny, Polly, Dot and Glow">
+    <path d="M70 250 C160 120 420 90 540 230" fill="none" stroke="#1d2340" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+    <use href="#tip" x="20" y="150" width="130" height="130"/>
+    <use href="#lenny" x="80" y="330" width="150" height="150"/>
+    <use href="#polly" x="250" y="350" width="150" height="150"/>
+    <use href="#dot" x="420" y="330" width="130" height="130"/>
+    <use href="#glow" x="450" y="150" width="140" height="140"/>
+    <use href="#zip" x="180" y="60" width="260" height="250"/>
+  </svg>
+  <p class="belongs">This book belongs to <span class="line"></span></p>
+  <div class="pn">advanced-em.github.io/TEM-view/kids</div>
+</section>
+
+<!-- 2 · the crew -->
+<section class="page">
+  <p class="kick">Meet the crew</p>
+  <h2>Six friends, one microscope</h2>
+  <div class="crew">
+    <div><svg width="96" height="96"><use href="#zip"/></svg><span><h3>Zip</h3><small>the electron</small><p>I’m tiny, I’m fast, and I never sit still. I’m the one who goes exploring.</p></span></div>
+    <div><svg width="96" height="96"><use href="#tip"/></svg><span><h3>Tip</h3><small>the electron gun</small><p>I’m the sharp point at the top. I send Zip flying down the tube!</p></span></div>
+    <div><svg width="96" height="96"><use href="#lenny"/></svg><span><h3>Lenny</h3><small>the lens</small><p>I’m a magnet shaped like a ring. I steer the electrons until the picture is sharp.</p></span></div>
+    <div><svg width="96" height="96"><use href="#polly"/></svg><span><h3>Polly</h3><small>the pollen grain</small><p>I ride on bees from flower to flower. Wait until you see my spikes up close!</p></span></div>
+    <div><svg width="96" height="96"><use href="#dot"/></svg><span><h3>Dot</h3><small>the gold atom</small><p>I’m one single atom of gold. It takes a LOT of us to make a ring.</p></span></div>
+    <div><svg width="96" height="96"><use href="#glow"/></svg><span><h3>Glow</h3><small>the screen</small><p>I light up wherever electrons land. That’s how you get a picture.</p></span></div>
+  </div>
+  <div class="pn">2</div>
+</section>
+
+<!-- 3 · too small to see -->
+<section class="page">
+  <p class="kick">Chapter 1</p>
+  <h2>Why can’t we see atoms?</h2>
+  <div class="row" style="margin-bottom:12px">
+    <svg width="120" height="116"><use href="#dot"/></svg>
+    <div class="say big">“Zip, I’m sitting right here on this gold ring,” said Dot. “Why does nobody ever see me?”</div>
+  </div>
+  <p class="big">Your eyes see with <b>light</b>. Light travels in waves, like ripples on a pond.</p>
+  <p class="big">Anything much smaller than a ripple gets lost in the blur. It is like trying to feel a grain of sand while wearing thick mittens.</p>
+  <div class="row" style="margin:12px 0">
+    <div class="say big">“My waves are more than <b>100,000 times shorter</b> than light’s,” said Zip. “Small enough to find you, Dot!”</div>
+    <svg width="124" height="120"><use href="#zip"/></svg>
+  </div>
+  <svg viewBox="0 0 600 70" width="600" height="70" aria-hidden="true">
+    <path d="M10 22 q25 -30 50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round"/>
+    <text x="275" y="28" font-family="Fredoka, sans-serif" font-size="17" font-weight="600" fill="#1d2340">a wave of light: long</text>
+    <path d="M10 56 q3 -12 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+    <text x="275" y="62" font-family="Fredoka, sans-serif" font-size="17" font-weight="600" fill="#1d2340">a wave of electrons: very, very short</text>
+  </svg>
+  <h3 style="margin-top:10px">How many fit across one hair?</h3>
+  <div class="ladder">
+    <div><svg viewBox="0 0 60 60"><use href="#hair"/></svg><b>A hair</b><span>You can just see it.</span></div>
+    <div><svg viewBox="0 0 60 60"><use href="#polly"/></svg><b>Pollen</b><span>About 4 across a hair.</span></div>
+    <div><svg viewBox="0 0 60 60"><use href="#bact"/></svg><b>Bacteria</b><span>About 50 across a hair.</span></div>
+    <div><svg viewBox="0 0 60 60"><use href="#virus"/></svg><b>A virus</b><span>About 1,000 across a hair.</span></div>
+    <div><svg viewBox="0 0 60 60"><use href="#dot"/></svg><b>An atom</b><span>About 350,000 across a hair!</span></div>
+  </div>
+  <div class="pn">3</div>
+</section>
+
+<!-- 4 · how the microscope works -->
+<section class="page">
+  <p class="kick">Chapter 2</p>
+  <h2>Zip’s ride down the microscope</h2>
+  <div class="scope">
+    <svg viewBox="0 0 230 760" width="230" height="760" role="img" aria-label="The microscope from top to bottom: Tip, a lens, the sample, another lens, and the screen">
+      <rect x="40" y="20" width="150" height="700" rx="26" fill="#eef4ff" stroke="#1d2340" stroke-width="5"/>
+      <path d="M115 130 L80 250 L115 380 L150 250Z" fill="#bbf7d0" opacity=".9"/>
+      <path d="M115 380 L60 660 H170Z" fill="#bbf7d0" opacity=".9"/>
+      <use href="#tip" x="65" y="30" width="100" height="100"/>
+      <g fill="#4ade80" stroke="#1d2340" stroke-width="2.5"><circle cx="115" cy="160" r="7"/><circle cx="104" cy="205" r="7"/><circle cx="124" cy="300" r="7"/><circle cx="110" cy="440" r="7"/><circle cx="130" cy="545" r="7"/><circle cx="92" cy="600" r="7"/></g>
+      <use href="#lenny" x="50" y="185" width="130" height="130"/>
+      <rect x="62" y="372" width="106" height="14" rx="5" fill="#ff6b9a" stroke="#1d2340" stroke-width="4"/>
+      <use href="#lenny" x="50" y="420" width="130" height="130"/>
+      <use href="#glow" x="50" y="620" width="130" height="130"/>
+      <g font-family="Fredoka, sans-serif" font-weight="700" font-size="17" fill="#1d2340">
+        <g id="num"><circle cx="20" cy="80" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="86" text-anchor="middle">1</text></g>
+        <circle cx="210" cy="150" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="210" y="156" text-anchor="middle">2</text>
+        <circle cx="20" cy="250" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="256" text-anchor="middle">3</text>
+        <circle cx="20" cy="379" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="385" text-anchor="middle">4</text>
+        <circle cx="20" cy="685" r="15" fill="#ffd23f" stroke="#1d2340" stroke-width="3"/><text x="20" y="691" text-anchor="middle">5</text>
+      </g>
+    </svg>
+    <div>
+      <ol class="steps">
+        <li><b>Whoosh!</b> Tip shoots Zip and millions of other electrons down the tube. Together they make a <b>beam</b>.</li>
+        <li><b>No air allowed.</b> A pump sucks the air out. Air would bump the electrons off course.</li>
+        <li><b>Squeeze!</b> Lenny’s magnet bends the electrons’ paths and aims the beam at the sample.</li>
+        <li><b>Straight through.</b> The sample is sliced thinner than you can imagine. Most electrons fly through it. Heavy atoms knock some of them aside.</li>
+        <li><b>Ta-da!</b> A second lens spreads the electrons out to make the picture BIG. Glow shines where many electrons land and stays dark where few do.</li>
+      </ol>
+      <div class="row" style="margin-top:14px">
+        <svg width="92" height="92"><use href="#lenny"/></svg>
+        <div class="say">“Turn my knob too far and the picture goes fuzzy. Turn it just right and… <b>sharp!</b> That is called <b>focus</b>.”</div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div class="say">“The pictures come out in black, white and grey. Electrons don’t carry colours, so scientists add them afterwards.”</div>
+        <svg width="92" height="92"><use href="#glow"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="pn">4</div>
+</section>
+
+<!-- 5 · maze and focus -->
+<section class="page">
+  <p class="kick">Your turn</p>
+  <h2>Help Zip reach Glow</h2>
+  <p>Zip must get down the tube without hitting the walls. Draw the way!</p>
+  <svg id="maze" viewBox="-74 -6 700 452" width="604" height="390" role="img" aria-label="A maze from Zip, top left, to Glow, bottom right"></svg>
+  <h2 style="margin-top:16px">Sharp or fuzzy?</h2>
+  <p>Lenny mixed up the focus. In each box, circle the picture that is <b>sharp</b>.</p>
+  <div class="pair">
+    <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#polly" x="5" y="5" width="80" height="80" filter="url(#blur)"/><use href="#polly" x="95" y="5" width="80" height="80"/></svg><figcaption>Pollen</figcaption></figure>
+    <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#hex" x="2" y="12" width="84" height="66"/><use href="#hex" x="94" y="12" width="84" height="66" filter="url(#blur)"/></svg><figcaption>Graphene</figcaption></figure>
+    <figure><svg viewBox="0 0 180 90" width="180" height="90"><use href="#virus" x="5" y="5" width="80" height="80" filter="url(#blur)"/><use href="#virus" x="95" y="5" width="80" height="80"/></svg><figcaption>A virus</figcaption></figure>
+  </div>
+  <div class="pn">5</div>
+</section>
+
+<!-- 6 · order, odd atom, draw -->
+<section class="page">
+  <p class="kick">Your turn</p>
+  <h2>Smallest to biggest</h2>
+  <p>Write <b>1</b> under the smallest thing and <b>5</b> under the biggest.</p>
+  <div class="order">
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#bact"/></svg><b>Bacteria</b><i></i></div>
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#hair"/></svg><b>A hair</b><i></i></div>
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#dot"/></svg><b>An atom</b><i></i></div>
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#polly"/></svg><b>Pollen</b><i></i></div>
+    <div><svg viewBox="0 0 60 60" height="58"><use href="#virus"/></svg><b>A virus</b><i></i></div>
+  </div>
+  <h2 style="margin-top:20px">Find the odd atom</h2>
+  <div class="row">
+    <svg id="atoms" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="Rows of gold atoms; one is different"></svg>
+    <div class="say">“These are my brothers and sisters, lined up in neat rows. But one atom is <b>not gold</b>. It is a little smaller. Circle it!”<br><svg width="70" height="70" style="float:right"><use href="#dot"/></svg></div>
+  </div>
+  <h2 style="margin-top:20px">Invent a tiny thing</h2>
+  <p>What might be hiding on a leaf, a coin or your sleeve? Draw what Zip could find there.</p>
+  <div class="draw"></div>
+  <div class="pn">6</div>
+</section>
+
+<!-- 7 · play and badge -->
+<section class="page">
+  <p class="kick">Now drive it yourself</p>
+  <h2>Play Electron Explorer</h2>
+  <div class="qr">
+    <canvas id="qr" width="150" height="150" role="img" aria-label="QR code for Electron Explorer"></canvas>
+    <div>
+      <p class="big">Point a phone or tablet camera at the square, or type this address:</p>
+      <p class="f" style="font-size:19px;font-weight:700">advanced-em.github.io/TEM-view/kids</p>
+      <p class="muted small">It is free. There is nothing to install and no sign-up.</p>
+    </div>
+  </div>
+  <h3 style="margin:18px 0 8px">Colour a star for every mission you finish</h3>
+  <ul class="todo">
+    <li><svg width="34" height="34"><use href="#star"/></svg>Wake up the microscope</li>
+    <li><svg width="34" height="34"><use href="#star"/></svg>Make it sharp</li>
+    <li><svg width="34" height="34"><use href="#star"/></svg>Spiky close-up</li>
+    <li><svg width="34" height="34"><use href="#star"/></svg>Catch a virus!</li>
+    <li><svg width="34" height="34"><use href="#star"/></svg>See real atoms</li>
+    <li><svg width="34" height="34"><use href="#star"/></svg>Find the odd atom</li>
+  </ul>
+  <div class="badge" style="margin-top:22px">
+    <svg width="110" height="106"><use href="#zip"/></svg>
+    <h2 style="margin:4px 0 6px">Official Electron Explorer</h2>
+    <p class="big" style="margin-bottom:16px">This is to say that</p>
+    <p><span class="line" style="min-width:380px"></span></p>
+    <p class="big">has seen things too small to see.</p>
+    <p style="margin:14px 0 0">Date <span class="line" style="min-width:160px"></span> &nbsp; Signed <b class="f">Zip</b> <svg width="26" height="26" style="vertical-align:middle"><use href="#star"/></svg></p>
+  </div>
+  <div class="pn">7</div>
+</section>
+
+<!-- 8 · for grown-ups -->
+<section class="page grown">
+  <p class="kick">For grown-ups</p>
+  <h2>What is true in this book</h2>
+  <p>Zip and friends are cartoons, but the science is real. This is a transmission electron microscope, the kind that sees through a very thin sample.</p>
+  <ul>
+    <li><b>Why electrons:</b> a microscope cannot show details much smaller than the wavelength it uses. Visible light is about 400 to 700 nanometres. The electrons in these microscopes are a few thousandths of a nanometre.</li>
+    <li><b>The gun, the vacuum and the lenses</b> work as described. The lenses are electromagnets; changing their current changes the focus.</li>
+    <li><b>The sizes</b> are rounded: a thick hair is 0.1 mm, a pollen grain about 0.025 mm, a bacterium about 0.002 mm, a virus about 0.0001 mm, and a gold atom about 0.0000003 mm.</li>
+  </ul>
+  <h3>What we simplified</h3>
+  <ul>
+    <li>Electrons have no colour, no face and no fixed size. They are not little green balls.</li>
+    <li>Real microscopes have more lenses than the two drawn here, and the picture usually lands on a camera.</li>
+    <li>Living things cannot go inside: there is no air, and samples must be dried or frozen first.</li>
+  </ul>
+  <h3>Answers</h3>
+  <ul>
+    <li><b>Sharp or fuzzy:</b> pollen, right; graphene, left; virus, right.</li>
+    <li><b>Smallest to biggest:</b> atom 1, virus 2, bacteria 3, pollen 4, hair 5.</li>
+    <li><b>The odd atom:</b> third row from the top, fifth from the left.</li>
+  </ul>
+  <h3>Talk about it</h3>
+  <ul>
+    <li>What would you put under the microscope first? What do you think it would look like?</li>
+    <li>Why do you think the air has to come out of the tube?</li>
+    <li>If atoms are so small, how many might be in a grain of salt? (About a billion billion.)</li>
+  </ul>
+  <div class="row" style="margin-top:10px">
+    <svg width="74" height="70"><use href="#zip"/></svg>
+    <div class="say">“More adventures are on the way. See you in the next book!”</div>
+  </div>
+  <p class="muted small" style="position:absolute;left:38px;right:38px;bottom:36px;margin:0">Free to print and copy for families, classrooms, libraries and museums. Not for sale.<br>Conceived and designed by <b>Roberto dos Reis</b> · Copyright © 2026 Roberto dos Reis. All Rights Reserved. · advanced-em.github.io/TEM-view/kids</p>
+</section>
+
+<script type="module">
+import { drawQR } from './qr.js';
+const NS = 'http://www.w3.org/2000/svg';
+const el = (parent, name, attrs) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const rng = (seed) => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;   // the same puzzle on every print
+
+// the maze: a 14 × 11 grid carved by a depth-first walk, entered top left and left bottom right
+{
+  const W = 14, H = 11, C = 40, r = rng(7), svg = document.getElementById('maze');
+  const right = Array.from({ length: H }, () => Array(W).fill(true)), down = Array.from({ length: H }, () => Array(W).fill(true));
+  const seen = Array.from({ length: H }, () => Array(W).fill(false)), stack = [[0, 0]]; seen[0][0] = true;
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const next = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < W && b < H && !seen[b][a]);
+    if (!next.length) { stack.pop(); continue; }
+    const [a, b] = next[Math.floor(r() * next.length)];
+    if (a > x) right[y][x] = false; else if (a < x) right[y][a] = false; else if (b > y) down[y][x] = false; else down[b][x] = false;
+    seen[b][a] = true; stack.push([a, b]);
+  }
+  let d = `M0 ${C} V${H * C} H${W * C} M${W * C} ${(H - 1) * C} V0 H0`;       // the frame, open at the start and the end
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (right[y][x] && x < W - 1) d += ` M${(x + 1) * C} ${y * C} v${C}`;
+    if (down[y][x] && y < H - 1) d += ` M${x * C} ${(y + 1) * C} h${C}`;
+  }
+  el(svg, 'path', { d, fill: 'none', stroke: '#1d2340', 'stroke-width': 4, 'stroke-linecap': 'round' });
+  el(svg, 'use', { href: '#zip', x: -74, y: -14, width: 70, height: 68 });
+  el(svg, 'use', { href: '#glow', x: W * C + 4, y: (H - 1) * C - 20, width: 62, height: 62 });
+}
+
+// the gold atoms: six rows of ten, one of them smaller and paler
+{
+  const svg = document.getElementById('atoms');
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
+    const odd = y === 2 && x === 4;
+    el(svg, 'circle', { cx: 20 + x * 33.3, cy: 18 + y * 33, r: odd ? 9.5 : 13.5, fill: odd ? '#fff3bf' : '#ffd23f', stroke: '#1d2340', 'stroke-width': 3 });
+  }
+}
+
+drawQR(document.getElementById('qr'), 'https://advanced-em.github.io/TEM-view/kids/', 5);
+document.getElementById('print').onclick = () => print();
+</script>
+</body>
+</html>
