@@ -11,9 +11,10 @@ code, the firmware in hardware/panel/firmware/, the tools in tools/ and hf/, and
 reads at run time.
 
 Under these terms, use for any noncommercial purpose is free. That includes universities and other educational
-institutions, public research organizations and national laboratories, government institutions, teaching,
-outreach and personal research. Use by or for a company, or any other commercial use, needs a separate
-commercial license from Roberto dos Reis: see COMMERCIAL-LICENSE.md.
+institutions, museums and science centers that are nonprofit or publicly run, public research organizations and
+national laboratories, government institutions, teaching, outreach and personal research. Use by or for a
+company, or any other commercial use, needs a separate commercial license from Roberto dos Reis: see
+COMMERCIAL-LICENSE.md.
 
 Not covered (all rights reserved; written permission is needed to copy, modify or redistribute them):
 - documentation, including the docs/ folder, the README files and the guides
