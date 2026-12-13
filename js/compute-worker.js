@@ -6,7 +6,7 @@
 //               · final: true at the end
 //               · { type: 'gpu', label } once, when WebGPU is (or is not: label null) available here
 // The 4D data set of a scan stays here (the last two), so ptychography jobs reuse it without copying 26 MB.
-// Jobs with gpu: true (a 4D-STEM scan without precession, tomography) run on WebGPU (gpu.js) when this worker has
+// Jobs with gpu: true (a 4D-STEM scan without precession, ePIE, MS-ePIE, tomography) run on WebGPU (gpu.js) when this worker has
 // it; anything the GPU cannot take, or a GPU error, falls back to the same JS kernels.
 const V = self.location.search; // the page's cache-busting stamp, passed on to the kernels
 let K = null, TOMO = null, SPA = null, G = null;
@@ -42,8 +42,13 @@ function handle(m) {
     }
   } catch (err) { self.postMessage({ id: m.id, type: 'error', message: String(err.message ?? err), final: true }); return; }
   tasks.set(m.id, t);
-  if (job.gpu && G && !G.lost && (job.kind === 'tomo' ? G.tomoFits(job.ser.N, job.ser.angles.length) : job.kind === 'fd-scan' && G.fdFits(job))) { runGPU(t); return; }
+  if (job.gpu && G && !G.lost && gpuFits(job)) { runGPU(t); return; }
   startCPU(t);
+}
+function gpuFits(job) {
+  if (job.kind === 'tomo') return G.tomoFits(job.ser.N, job.ser.angles.length);
+  if (job.kind === 'fd-scan') return G.fdFits(job);
+  return (job.kind === 'epie' || job.kind === 'msepie') && G.ptyFits(job);
 }
 function startCPU(t) {
   const j = t.job;
@@ -77,6 +82,18 @@ async function runGPU(t) {
           self.postMessage({ id: t.id, type: 'tomo', x, iter: r.iter, resid: [...r.resid], device: G.label, final: !more }, [x.buffer]);
         }
       }
+    } else if (j.kind === 'epie' || j.kind === 'msepie') {
+      const T = t.T;
+      r = G.ptycho(j, t.data, T);
+      let more = true;
+      while (more && !t.cancelled) {
+        await waitWhilePaused(t);
+        if (t.cancelled) break;
+        more = await r.step(T, 100); // (the snapshots below go out every 250 ms or iteration)
+        if (more && T.iter === t.lastIter && now() - t.lastPost < 250) continue;
+        await r.readObject(T);
+        postPty(t, !more, G.label);
+      }
     } else {
       const g = j.geom, n2 = g.n4 * g.n4, total = g.N * g.N;
       r = G.fdScan(j);
@@ -98,6 +115,9 @@ async function runGPU(t) {
   } catch (err) {
     // carry on in JS from where the GPU stopped (a 4D scan keeps the patterns it has)
     self.postMessage({ id: t.id, type: 'gpu-error', message: String(err?.message ?? err) });
+    // ptychography starts again in JS (the object on the GPU is not read back)
+    if (j.kind === 'epie') K.epieInit(t.T = {}, j.geom, j.pr, j.pi, j.seed);
+    if (j.kind === 'msepie') K.msInit(t.T = {}, j.geom, j.seed);
     if (!t.cancelled) startCPU(t);
   } finally { r?.destroy(); }
 }
@@ -138,15 +158,17 @@ function work(t) {
   } else {
     const T = t.T, more = j.kind === 'epie' ? K.epieStep(T, g, j.pr, j.pi, t.data, 25, now) : K.msStep(T, g, j.pr, j.pi, j.prop, t.data, 25, now);
     const end = !more || T.iter >= T.maxIter, newIter = T.iter !== t.lastIter;
-    if (end || newIter || now() - t.lastPost > 250) {
-      const snap = { id: t.id, type: j.kind, iter: T.iter, k: T.k, errHist: [...T.errHist], err: T.err, final: end };
-      const tr = [];
-      if (j.kind === 'epie') { snap.re = T.re.slice(); snap.im = T.im.slice(); tr.push(snap.re.buffer, snap.im.buffer); }
-      else { snap.O = T.O.map((o) => ({ re: o.re.slice(), im: o.im.slice() })); for (const o of snap.O) tr.push(o.re.buffer, o.im.buffer); }
-      self.postMessage(snap, tr);
-      t.lastPost = now(); t.lastIter = T.iter;
-    }
+    if (end || newIter || now() - t.lastPost > 250) postPty(t, end, 'cpu');
     if (end) { tasks.delete(t.id); return; }
   }
   schedule(t);
+}
+// a snapshot of a ptychography job (the object, the counters)
+function postPty(t, end, device) {
+  const T = t.T, j = t.job, snap = { id: t.id, type: j.kind, iter: T.iter, k: T.k, errHist: [...T.errHist], err: T.err, device, final: end };
+  const tr = [];
+  if (j.kind === 'epie') { snap.re = T.re.slice(); snap.im = T.im.slice(); tr.push(snap.re.buffer, snap.im.buffer); }
+  else { snap.O = T.O.map((o) => ({ re: o.re.slice(), im: o.im.slice() })); for (const o of snap.O) tr.push(o.re.buffer, o.im.buffer); }
+  self.postMessage(snap, tr);
+  t.lastPost = now(); t.lastIter = T.iter;
 }

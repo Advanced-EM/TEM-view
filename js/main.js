@@ -443,9 +443,10 @@ function computeNote(mode) {
     const done = d && T.taskDone ? `Reconstructed on ${where(d)} in ${t < 1000 ? `${t.toFixed(0)} ms` : `${(t / 1000).toFixed(1)} s`}. ` : d ? `Reconstructing on ${where(d)}… ` : '';
     return done + (g ? (S.gpu === 'off' ? 'WebGPU is available: choose GPU for 256³ volumes.' : 'WebGPU: the projector, back-projector and SIRT run on the GPU (the WBP filter in JavaScript).') : 'This browser has no WebGPU, so reconstructions run in JavaScript; 256³ volumes need WebGPU.');
   }
-  const d = sim.fdTask?.device;
-  if (!g) return d ? `The 4D scan runs on ${where(d)}; this browser has no WebGPU.` : '';
-  return `${d ? `The 4D scan runs on ${where(d)}. ` : ''}${S.pedOn && S.gpu !== 'off' ? 'Precessed scans (SPED) run in JavaScript: the GPU kernels do the unprecessed multislice.' : ''}`;
+  const d = sim.fdTask?.device, pe = sim.pty && sim.ptyTask?.device, pm = sim.mpty && sim.msTask?.device;
+  const pty = `${pe ? `ePIE runs on ${where(pe)}. ` : ''}${pm ? `MS-ePIE runs on ${where(pm)}. ` : ''}`;
+  if (!g) return d ? `The 4D scan runs on ${where(d)}; this browser has no WebGPU. ${pty}` : pty;
+  return `${d ? `The 4D scan runs on ${where(d)}. ` : ''}${pty}${S.pedOn && S.gpu !== 'off' ? 'Precessed scans (SPED) run in JavaScript: the GPU kernels do the unprecessed multislice.' : ''}`;
 }
 const scene = new Scene3D($('#gl'), $('#labels'));
 const mainCv = $('#detMain'), secCv = $('#detSec');

@@ -11,7 +11,7 @@
 // the page stays responsive; the 4D data set stays in the worker and the ptychography jobs reuse it. Both give
 // identical results: the kernels are the same code and their visiting order is seeded.
 // Jobs with gpu: true run on WebGPU in the worker where it is available (gpu.js: a 4D-STEM scan without precession,
-// tomography); backend.gpu is the adapter's label once known (null: none). Results say where they were computed
+// ePIE and MS-ePIE, tomography); backend.gpu is the adapter's label once known (null: none). Results say where they were computed
 // (task.device, out.device for tomography: 'cpu' or the GPU's label).
 // Tier 2/3 backends (a lab GPU worker, an HPC bundle) will implement the same run(job) (M11, M12).
 import * as K from './kernels.js';
@@ -83,8 +83,8 @@ class WorkerTask {
     let n = 0;
     for (const m of this.queue.splice(0)) {
       if (m.type === 'patterns') { this.sink.data.set(m.data, m.from * this.job.geom.n4 * this.job.geom.n4); this.done = m.from + m.count; n += m.count; this.device = m.device; }
-      else if (m.type === 'epie') { const T = this.sink.out; T.re.set(m.re); T.im.set(m.im); Object.assign(T, { iter: m.iter, k: m.k, errHist: m.errHist, err: m.err }); n++; }
-      else if (m.type === 'msepie') { const T = this.sink.out; m.O.forEach((o, k) => { T.O[k].re.set(o.re); T.O[k].im.set(o.im); }); Object.assign(T, { iter: m.iter, k: m.k, errHist: m.errHist }); n++; }
+      else if (m.type === 'epie') { const T = this.sink.out; T.re.set(m.re); T.im.set(m.im); Object.assign(T, { iter: m.iter, k: m.k, errHist: m.errHist, err: m.err }); this.device = m.device; n++; }
+      else if (m.type === 'msepie') { const T = this.sink.out; m.O.forEach((o, k) => { T.O[k].re.set(o.re); T.O[k].im.set(o.im); }); Object.assign(T, { iter: m.iter, k: m.k, errHist: m.errHist }); this.device = m.device; n++; }
       else if (m.type === 'tomo') { Object.assign(this.sink.out, { x: m.x, iter: m.iter, resid: m.resid, device: m.device }); n++; }
       else if (m.type === 'spa') { Object.assign(this.sink.out, m.snap); n++; }
       else if (m.type === 'gpu-error') { this.gpuError = m.message; console.warn(`GPU: ${m.message}; continuing in JS`); }

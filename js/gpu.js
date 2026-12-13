@@ -4,6 +4,9 @@
 //   await g.fft2(re, im, n, inv, batch)     batched 2D FFT (Stockham radix 2), the same convention as kernels.fft2
 //   g.fdScan(job)                           4D-STEM multislice (transmit × propagate, far field), a batch of probe
 //                                           positions per dispatch: await r.run(from, count) → Float32 patterns
+//   g.ptycho(job, data, T)                  ePIE / MS-ePIE (kernels.epieStep, msStep) from the state T of epieInit /
+//                                           msInit: await r.step(T, budgetMs) (advances T.k, T.iter, T.errHist),
+//                                           await r.readObject(T) (the object into T.re/T.im or T.O)
 //   g.tomo(ser)                             tomography operators: await t.wbp(filtered, weights) (back-projection
 //                                           of the projections filtered by tomo.filterSeries), t.sirtInit(o),
 //                                           await t.sirtStep() (one iteration), await t.readX()
@@ -77,6 +80,158 @@ ${ENTRY}) {
   let n2 = p.n * p.n; let b = t / n2; let q = t % n2; let y = q / p.n; let x = q % p.n; let h = p.n / 2u; let w = wave[t];
   out[b * n2 + ((y + h) % p.n) * p.n + (x + h) % p.n] = w.x * w.x + w.y * w.y;
 }`;
+
+// ptychography (kernels.epieStep, msStep). ePIE is sequential (each position updates the object the next one
+// reads), so one workgroup runs a chunk of positions in the visiting order. The window's FFTs run in workgroup
+// memory (n² complex: 32 KB for the exhibit's 64², which desktop GPUs have): forward by decimation in frequency
+// (natural order in, bit-reversed out), inverse by decimation in time (bit-reversed in, natural out), so the
+// spectrum stays bit-reversed and is never reordered (the modulus and the propagator index it so). buf regions
+// of n²: ePIE: 0 the exit wave before the correction · MS-ePIE: k the wave entering slice k, K + k its exit wave;
+// then (MS-ePIE) WS scratch for the reductions. seq[s] = (position, left, top) of step s of this iteration;
+// err[s·WS + thread] the thread's part of its Σ (|Ψ| − √I)². ptyShader(kind, n, WS) writes the shader for a window n and a workgroup of WS
+function ptyShader(ms, n, WS) {
+  const head = /* wgsl */ `
+struct P { n: u32, gridN: u32, K: u32, start: u32, count: u32, pad0: u32, pad1: u32, pad2: u32, beta: f32, pm: f32, pad3: f32, pad4: f32 }
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var<storage, read_write> obj: array<vec2f>;
+@group(0) @binding(2) var<storage, read_write> buf: array<vec2f>;
+@group(0) @binding(3) var<storage, read> probe: array<vec2f>;
+@group(0) @binding(4) var<storage, read> data: array<f32>;
+@group(0) @binding(5) var<storage, read> tab: array<vec2f>;
+@group(0) @binding(6) var<storage, read> seq: array<vec4u>;
+@group(0) @binding(7) var<storage, read_write> err: array<f32>;
+const N = ${n}u; const LOG = ${Math.round(Math.log2(n))}u; const N2 = ${n * n}u; const WS = ${WS}u;
+var<workgroup> sh: array<vec2f, ${n * n}>;
+fn cmul(a: vec2f, b: vec2f) -> vec2f { return vec2f(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+fn cjmul(a: vec2f, b: vec2f) -> vec2f { return vec2f(a.x * b.x + a.y * b.y, a.x * b.y - a.y * b.x); } // conj(a) b
+fn rev(i: u32) -> u32 { return reverseBits(i) >> (32u - LOG); }
+// the frequency (y, x) of the bit-reversed spectrum at sh[t], as a flat index
+fn freq(t: u32) -> u32 { return rev(t / N) * N + rev(t % N); }
+// butterfly t of a stage of half-span m along an axis: the two indices in sh, and the twiddle index
+// (along y, neighbouring threads take neighbouring columns: contiguous addresses, no bank conflicts)
+fn bfly(t: u32, m: u32, axis: u32) -> vec3u {
+  var line = t / (N / 2u); var q = t % (N / 2u);
+  if (axis == 1u) { line = t % N; q = t / N; }
+  let j = q % m; let i = (q / m) * 2u * m + j;
+  var b = line * N; var st = 1u;
+  if (axis == 1u) { b = line; st = N; }
+  return vec3u(b + i * st, b + (i + m) * st, j * (N / (2u * m)));
+}
+// sh ← FFT(sh) (kernels.fft2, e^{−iωt}), bit-reversed out; tab[0 … n/2) the twiddles e^{−2πi m/n}
+fn fwd(li: u32) {
+  workgroupBarrier();
+  for (var axis = 0u; axis < 2u; axis++) {
+    for (var m = N / 2u; m > 0u; m = m >> 1u) {
+      for (var t = li; t < N2 / 2u; t += WS) {
+        let k = bfly(t, m, axis); let a = sh[k.x]; let b = sh[k.y];
+        sh[k.x] = a + b; sh[k.y] = cmul(a - b, tab[k.z]);
+      }
+      workgroupBarrier();
+    }
+  }
+}
+// sh ← IFFT(sh) (kernels.fft2 inverse, scaled 1/n²), bit-reversed in, natural out
+fn inv(li: u32) {
+  workgroupBarrier();
+  let sc = 1.0 / f32(N2);
+  for (var axis = 0u; axis < 2u; axis++) {
+    for (var m = 1u; m < N; m = m << 1u) {
+      let last = axis == 1u && m == N / 2u;
+      for (var t = li; t < N2 / 2u; t += WS) {
+        let k = bfly(t, m, axis); let w = tab[k.z]; let a = sh[k.x]; let b = cmul(sh[k.y], vec2f(w.x, -w.y));
+        if (last) { sh[k.x] = (a + b) * sc; sh[k.y] = (a - b) * sc; } else { sh[k.x] = a + b; sh[k.y] = a - b; }
+      }
+      workgroupBarrier();
+    }
+  }
+}
+// a sum or a maximum over the workgroup, in the scratch region R of buf (all threads get it)
+fn reduce(v: f32, li: u32, R: u32, mx: bool) -> f32 {
+  buf[R + li] = vec2f(v, 0.0);
+  storageBarrier();
+  for (var s = WS / 2u; s > 0u; s = s >> 1u) {
+    if (li < s) { let a = buf[R + li].x; let b = buf[R + li + s].x; if (mx) { buf[R + li].x = max(a, b); } else { buf[R + li].x = a + b; } }
+    storageBarrier();
+  }
+  let r = buf[R].x;
+  storageBarrier();
+  return r;
+}
+fn win(q: vec4u, t: u32) -> u32 { return (q.z + t / N) * p.gridN + q.y + t % N; }
+// the modulus constraint on the spectrum in sh: Ψ ← √I · Ψ/|Ψ|; writes this thread's part of the position's error
+// (summed on the host at the end of the iteration: no reduction here)
+fn modulus(q: vec4u, li: u32, s: u32) {
+  let h = N / 2u;
+  var e = 0.0;
+  for (var t = li; t < N2; t += WS) {
+    let f = freq(t); let y = f / N; let x = f % N;
+    let meas = sqrt(data[q.x * N2 + ((y + h) % N) * N + (x + h) % N]);
+    let w = sh[t]; let amp = length(w);
+    e += (amp - meas) * (amp - meas);
+    var c = 0.0; if (amp > 1e-12) { c = meas / amp; }
+    sh[t] = w * c;
+  }
+  err[(p.start + s) * WS + li] = e;
+}
+`;
+  if (!ms) return head + /* wgsl */ `
+@compute @workgroup_size(${WS}) fn main(@builtin(local_invocation_index) li: u32) {
+  for (var s = 0u; s < p.count; s++) {
+    let q = seq[p.start + s];
+    for (var t = li; t < N2; t += WS) { let psi = cmul(obj[win(q, t)], probe[t]); buf[t] = psi; sh[t] = psi; }
+    fwd(li);
+    modulus(q, li, s);
+    inv(li);
+    // O += β · conj(P) · Δψ / max|P|²
+    for (var t = li; t < N2; t += WS) { let g = win(q, t); obj[g] = obj[g] + p.beta * cjmul(probe[t], sh[t] - buf[t]) / p.pm; }
+    storageBarrier();
+  }
+}`;
+  return head + /* wgsl */ `
+// Fresnel propagation of sh over one slice (tab[n/2 …] = H; back: conj H)
+fn propagate(back: bool, li: u32) {
+  fwd(li);
+  var sg = 1.0; if (back) { sg = -1.0; }
+  for (var t = li; t < N2; t += WS) { let H = tab[N / 2u + freq(t)]; sh[t] = cmul(sh[t], vec2f(H.x, sg * H.y)); }
+  inv(li);
+}
+@compute @workgroup_size(${WS}) fn main(@builtin(local_invocation_index) li: u32) {
+  let K = p.K; let gg = p.gridN * p.gridN; let R = 2u * K * N2;
+  for (var s = 0u; s < p.count; s++) {
+    let q = seq[p.start + s];
+    // forward through the slices
+    for (var t = li; t < N2; t += WS) { buf[t] = probe[t]; }
+    for (var k = 0u; k < K; k++) {
+      let I = k * N2; let E = (K + k) * N2; let ok = k * gg;
+      for (var t = li; t < N2; t += WS) { let ex = cmul(obj[ok + win(q, t)], buf[I + t]); buf[E + t] = ex; sh[t] = ex; }
+      if (k + 1u < K) {
+        propagate(false, li);
+        for (var t = li; t < N2; t += WS) { buf[I + N2 + t] = sh[t]; }
+      }
+    }
+    // modulus constraint at the detector (sh holds the last exit wave)
+    fwd(li);
+    modulus(q, li, s);
+    inv(li);
+    // back through the slices: sh holds the corrected exit wave of slice k
+    for (var kk = 0u; kk < K; kk++) {
+      let k = K - 1u - kk; let I = k * N2; let E = (K + k) * N2; let ok = k * gg;
+      var mi = 0.0; var mo = 0.0;
+      for (var t = li; t < N2; t += WS) { let a = buf[I + t]; let o = obj[ok + win(q, t)]; mi = max(mi, dot(a, a)); mo = max(mo, dot(o, o)); }
+      mi = reduce(mi, li, R, true); mo = reduce(mo, li, R, true);
+      if (mi == 0.0) { mi = 1.0; }
+      if (mo == 0.0) { mo = 1.0; }
+      for (var t = li; t < N2; t += WS) {
+        let g = ok + win(q, t); let d = sh[t] - buf[E + t]; let a = buf[I + t]; let o = obj[g];
+        obj[g] = o + p.beta * cjmul(a, d) / mi;
+        if (k > 0u) { sh[t] = a + p.beta * cjmul(o, d) / mo; } // the corrected wave entering this slice
+      }
+      if (k > 0u) { propagate(true, li); }
+      storageBarrier();
+    }
+  }
+}`;
+}
 
 // tomography: vol[x + N (y + N z)], proj[t][x + N v], v = (y − c) cos θ − (z − c) sin θ + c; ang[t] = (cos, sin, w)
 // projector, gathered per detector bin: the weights the JS projector splats (1 − f into ⌊v⌋, f into ⌊v⌋ + 1);
@@ -168,6 +323,10 @@ export async function createGPU({ powerPreference = 'high-performance' } = {}) {
       maxBufferSize: Math.min(adapter.limits.maxBufferSize, want),
       maxStorageBufferBindingSize: Math.min(adapter.limits.maxStorageBufferBindingSize, want),
       maxStorageBuffersPerShaderStage: Math.min(adapter.limits.maxStorageBuffersPerShaderStage, 8),
+      // ptychography keeps a 64² complex window in workgroup memory (32 KB) and wants up to 1024 threads
+      maxComputeWorkgroupStorageSize: Math.min(adapter.limits.maxComputeWorkgroupStorageSize, 65536),
+      maxComputeInvocationsPerWorkgroup: Math.min(adapter.limits.maxComputeInvocationsPerWorkgroup, 1024),
+      maxComputeWorkgroupSizeX: Math.min(adapter.limits.maxComputeWorkgroupSizeX, 1024),
     };
     const device = await adapter.requestDevice({ requiredLimits });
     const info = adapter.info ?? (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : {});
@@ -175,9 +334,9 @@ export async function createGPU({ powerPreference = 'high-performance' } = {}) {
   } catch { return null; }
 }
 
-// a uniform block of 8 four-byte fields: [value, 'u' | 'f'] pairs
+// a uniform block of four-byte fields (8, or a multiple of 4 beyond): [value, 'u' | 'f'] pairs
 function uniformData(fields) {
-  const b = new ArrayBuffer(32), v = new DataView(b);
+  const b = new ArrayBuffer(Math.max(32, Math.ceil(fields.length / 4) * 16)), v = new DataView(b);
   fields.forEach(([x, k], i) => (k === 'f' ? v.setFloat32(i * 4, x, true) : v.setUint32(i * 4, x >>> 0, true)));
   return b;
 }
@@ -186,7 +345,8 @@ const interleave = (re, im, out = new Float32Array(2 * re.length), o = 0) => { f
 export class GPUCompute {
   constructor(device, info) {
     this.device = device; this.info = info; this.lost = false; this.pipes = new Map();
-    this.limits = { maxBuffer: device.limits.maxBufferSize, maxBinding: device.limits.maxStorageBufferBindingSize };
+    const L = device.limits;
+    this.limits = { maxBuffer: L.maxBufferSize, maxBinding: L.maxStorageBufferBindingSize, shared: L.maxComputeWorkgroupStorageSize, threads: Math.min(L.maxComputeInvocationsPerWorkgroup, L.maxComputeWorkgroupSizeX) };
     device.lost?.then(() => { this.lost = true; });
     this.label = [info.vendor, info.architecture].filter(Boolean).join(' · ') || 'WebGPU';
   }
@@ -197,7 +357,7 @@ export class GPUCompute {
   }
   buffer(bytes, usage = STORAGE | COPY_SRC | COPY_DST) { return this.device.createBuffer({ size: Math.max(16, Math.ceil(bytes / 4) * 4), usage }); }
   upload(arr, usage) { const b = this.buffer(arr.byteLength, usage); this.device.queue.writeBuffer(b, 0, arr.buffer, arr.byteOffset, arr.byteLength); return b; }
-  uniform(fields) { const b = this.buffer(32, UNIFORM | COPY_DST); this.device.queue.writeBuffer(b, 0, uniformData(fields)); return b; }
+  uniform(fields) { const d = uniformData(fields), b = this.buffer(d.byteLength, UNIFORM | COPY_DST); this.device.queue.writeBuffer(b, 0, d); return b; }
   bind(code, buffers) { const pipe = this.pipe(code); return { pipe, bg: this.device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })) }) }; }
   // one dispatch of `threads` invocations (2D when it needs more than 65 535 workgroups)
   dispatch(pass, { pipe, bg }, threads) {
@@ -248,6 +408,12 @@ export class GPUCompute {
     return { re: outR, im: outI };
   }
   fdScan(job, batch) { return new FDScanGPU(this, job, batch); }
+  ptycho(job, data, T) { return new PtychoGPU(this, job, data, T); }
+  // whether a ptychography job fits: the object and the 4D data in the largest buffer, the window in workgroup memory
+  ptyFits(job) {
+    const g = job.geom, K = job.kind === 'msepie' ? g.K : 1, m = Math.min(this.limits.maxBinding, this.limits.maxBuffer);
+    return 8 * K * g.gridN * g.gridN <= m && 4 * g.N * g.N * g.n4 * g.n4 <= m && 8 * g.n4 * g.n4 <= this.limits.shared && g.n4 >= 4 && (g.n4 & (g.n4 - 1)) === 0;
+  }
   tomo(ser) { return new TomoGPU(this, ser); }
   // whether a tomography job of N³ voxels and T projections fits this device's largest buffer
   tomoFits(N, T) { const v = 4 * N ** 3, s = 4 * T * N * N, m = Math.min(this.limits.maxBinding, this.limits.maxBuffer); return v <= m && s <= m; }
@@ -293,6 +459,80 @@ class FDScanGPU {
     return new Float32Array(await G.read(this.out, 4 * count * this.n2));
   }
   destroy() { for (const b of [this.slices, this.probe, this.H, this.corner, this.A, this.Bb, this.out]) b.destroy(); }
+}
+
+// ---------------------------------------------------------------- ptychography (kernels.epieStep, msStep)
+// T is the state of kernels.epieInit / msInit: the same seeded visiting order (T.rng, T.order), the same counters
+// (T.k, T.iter, T.errHist, T.err); the object stays on the GPU until readObject. Single precision: the
+// reconstruction follows the JS one to ~1e-4 (tools/gpu-check.mjs)
+const shuffle = (order, rng) => { for (let i = order.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; } };
+class PtychoGPU {
+  constructor(G, job, data, T) {
+    const g = job.geom, n = g.n4, n2 = n * n, gg = g.gridN * g.gridN, ms = job.kind === 'msepie', K = ms ? g.K : 1;
+    // the workgroup: a power of 2, at most n²/2 (one butterfly each) and what the device allows
+    let WS = 64; while (WS * 2 <= Math.min(G.limits.threads, 1024, n2 / 2)) WS *= 2;
+    Object.assign(this, { G, g, ms, K, n2, gg, NN: g.N * g.N, WS, rate: null });
+    const o = new Float32Array(2 * K * gg);
+    if (ms) T.O.forEach((s, k) => interleave(s.re, s.im, o, 2 * k * gg)); else interleave(T.re, T.im, o);
+    this.obj = G.upload(o);
+    this.buf = G.buffer(8 * (ms ? 2 * K * n2 + WS : n2));
+    this.probe = G.upload(interleave(job.pr, job.pi));
+    this.data = G.upload(data instanceof Float32Array ? data : Float32Array.from(data));
+    const tab = new Float32Array(2 * (n / 2 + (ms ? n2 : 0)));
+    for (let m = 0; m < n / 2; m++) { tab[2 * m] = Math.cos((2 * Math.PI * m) / n); tab[2 * m + 1] = -Math.sin((2 * Math.PI * m) / n); }
+    if (ms) interleave(job.prop.re, job.prop.im, tab, n);
+    this.tab = G.upload(tab);
+    this.seq = G.buffer(16 * this.NN); this.err = G.buffer(4 * this.NN * WS);
+    this.u = G.buffer(48, UNIFORM | COPY_DST);
+    this.pass = G.bind(ptyShader(ms, n, WS), [this.u, this.obj, this.buf, this.probe, this.data, this.tab, this.seq, this.err]);
+    this.pm = ms ? 1 : T.pm;
+    this.seqFor = -1; // the iteration seq holds
+  }
+  // advance T for about `budget` ms; returns more to do. The positions of one call go out as several dispatches in a
+  // row (each ≤ ~20 ms, for GPU watchdogs) and are awaited once: the wait for the GPU (long when the page renders
+  // at the same time) is paid once per call, not per dispatch. The rate (ms per position) is the best one seen,
+  // since every measurement includes that wait
+  async step(T, budget) {
+    const { G, g, NN } = this, t0 = performance.now();
+    while (T.iter < T.maxIter) {
+      if (T.k === 0 && this.seqFor !== T.iter) {
+        shuffle(T.order, T.rng); T.errSum = 0;
+        const q = new Uint32Array(4 * NN);
+        T.order.forEach((idx, s) => { q[4 * s] = idx; q[4 * s + 1] = corner(g, idx % g.N); q[4 * s + 2] = corner(g, (idx / g.N) | 0); });
+        G.device.queue.writeBuffer(this.seq, 0, q);
+        this.seqFor = T.iter;
+      }
+      const per = this.rate ?? 0.5, left = Math.max(5, budget - (performance.now() - t0));
+      const want = Math.min(NN - T.k, Math.max(1, Math.round(Math.min(left, 1e4) / per))), chunk = Math.max(1, Math.floor(20 / per));
+      const a = performance.now();
+      for (let done = 0; done < want; ) {
+        const count = Math.min(chunk, want - done);
+        // (queued writes and submissions run in order: each dispatch sees its own start and count)
+        G.device.queue.writeBuffer(this.u, 0, uniformData([[g.n4, 'u'], [g.gridN, 'u'], [this.K, 'u'], [T.k + done, 'u'], [count, 'u'], [0, 'u'], [0, 'u'], [0, 'u'], [T.beta, 'f'], [this.pm, 'f'], [0, 'f'], [0, 'f']]));
+        const enc = G.device.createCommandEncoder(), pass = enc.beginComputePass();
+        pass.setPipeline(this.pass.pipe); pass.setBindGroup(0, this.pass.bg); pass.dispatchWorkgroups(1);
+        pass.end(); G.device.queue.submit([enc.finish()]);
+        done += count;
+      }
+      await G.device.queue.onSubmittedWorkDone();
+      this.rate = Math.min(this.rate ?? Infinity, (performance.now() - a) / want);
+      T.k += want;
+      if (T.k >= NN) {
+        const e = new Float32Array(await G.read(this.err, 4 * NN * this.WS));
+        let sum = 0; for (let i = 0; i < e.length; i++) sum += e[i];
+        T.k = 0; T.iter++; T.errSum = sum; T.err = sum; T.errHist.push(sum);
+      }
+      if (performance.now() - t0 >= budget) break;
+    }
+    return T.iter < T.maxIter;
+  }
+  // the object into T (Float64, as the JS state)
+  async readObject(T) {
+    const { gg } = this, o = new Float32Array(await this.G.read(this.obj, 8 * this.K * gg));
+    const put = (re, im, k) => { for (let i = 0, b = 2 * k * gg; i < gg; i++) { re[i] = o[b + 2 * i]; im[i] = o[b + 2 * i + 1]; } };
+    if (this.ms) T.O.forEach((s, k) => put(s.re, s.im, k)); else put(T.re, T.im, 0);
+  }
+  destroy() { for (const b of [this.obj, this.buf, this.probe, this.data, this.tab, this.seq, this.err, this.u]) b.destroy(); }
 }
 
 // ---------------------------------------------------------------- tomography (tomo.js project / backproject)
