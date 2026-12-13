@@ -1,8 +1,9 @@
 # Commercial licensing
 
 TEM-view's software is free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-Universities, public research organizations, national laboratories and government institutions can use it,
-change it and share it for research, teaching and outreach without asking.
+Universities, schools, nonprofit and public museums and science centers, public research organizations,
+national laboratories and government institutions can use it, change it and share it for research, teaching
+and outreach without asking.
 
 Anything else needs a commercial license from Roberto dos Reis, the copyright holder, for example:
 

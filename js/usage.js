@@ -32,7 +32,7 @@ const device = () => {
 const referrer = () => { try { const u = new URL(document.referrer); return u.host === location.host ? '' : u.host; } catch { return ''; } };
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 
-const stamp = () => document.querySelector('script[src*="main.js"]')?.getAttribute('src')?.split('v=')[1] ?? 'dev';
+export const stamp = () => document.querySelector('script[src*="main.js"]')?.getAttribute('src')?.split('v=')[1] ?? 'dev';
 
 // page: 'tem-view' | 'ruska' | 'scanning' | 'kids'; dims: () => ({ mode, specimen, … }), sampled each second while visible;
 // privacy: the link to privacy.html from this page. Returns { count(name), input(kind) }; a no-op when off.

@@ -189,7 +189,7 @@ export function initKiosk(api) {
     const opt = (v, cur, label) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(label)}</option>`;
     const chk = (k, label) => `<label class="srow"><input type="checkbox" data-s="${k}" ${s[k] ? 'checked' : ''}> ${label}</label>`;
     $('staffBody').innerHTML = `
-      <p class="eyebrow">${L(['Staff only', 'Solo personal'])}</p><h2 id="sTitle">${L(['Exhibit settings', 'Ajustes de la exhibición'])}</h2>
+      <p class="eyebrow">${L(['Staff only', 'Solo personal'])} · Electron Explorer ${esc(api.version ?? '')}</p><h2 id="sTitle">${L(['Exhibit settings', 'Ajustes de la exhibición'])}</h2>
       <section><h3>${L(['Kiosk', 'Quiosco'])}</h3>${chk('kiosk', L(['Kiosk mode on this device (or open the page with ?kiosk)', 'Modo quiosco en este equipo (o abre la página con ?kiosk)']))}
         <label class="srow">${L(['Start over after no touch for', 'Volver a empezar tras no tocar durante'])} <select data-s="reset">${[60, 120, 180, 300, 600].map((v) => opt(v, s.reset, `${v / 60} min`)).join('')}</select></label></section>
       <section><h3>${L(['Languages', 'Idiomas'])}</h3><label class="srow">${L(['Visitors start in', 'Los visitantes empiezan en'])} <select data-s="lang">${opt('', s.lang, tr(['the browser\'s language', 'el idioma del navegador']))}${LANGS.map((l) => opt(l, s.lang, LANG_NAMES[l])).join('')}</select></label>

@@ -5,7 +5,8 @@
 import { SPECIMENS } from './specimens.js';
 import { W, Picture, optics, viewOf, encodeSnap } from './render.js';
 import { initKiosk } from './kiosk.js';
-import { startUsage } from '../js/usage.js';
+import { startUsage, stamp } from '../js/usage.js';
+import { VERSION } from './version.js';
 import { settings } from './settings.js';
 import { loadPacks, packList, packMissions } from './packs.js';
 await loadPacks(); // museum sample packs join the built-in samples before anything is built
@@ -176,8 +177,12 @@ function readouts() {
   $('liteWord').textContent = tr(!S.beam ? ['beam off', 'haz apagado'] : S.bright < 0.22 ? ['too dark', 'muy oscuro'] : S.bright < 0.36 ? ['a bit dark', 'algo oscuro'] : S.bright <= 0.7 ? ['just right', 'perfecto'] : S.bright <= 0.82 ? ['very bright', 'muy brillante'] : ['too bright!', '¡demasiado!']);
   $('screenGlow').setAttribute('opacity', S.beam ? 0.25 + 0.75 * S.bright : 0.12);
   // what a screen reader announces for each knob
-  const vt = (k, t) => { const d = knobs[k]?.el.querySelector('.kdial'); if (d && d.getAttribute('aria-valuetext') !== t) d.setAttribute('aria-valuetext', t); };
-  vt('focus', `${Math.round(sh * 100)} %`); vt('mag', $('magNum').textContent); vt('intensity', $('liteWord').textContent);
+  const attr = (el, k, t) => { if (el && el.getAttribute(k) !== String(t)) el.setAttribute(k, t); };
+  const vt = (k, t, now) => { const d = knobs[k]?.el.querySelector('.kdial'); attr(d, 'aria-valuetext', t); attr(d, 'aria-valuenow', Math.round(clamp(now, 0, 1) * 100)); };
+  const sp = spec(), zoomed = Math.log(sp.fovMax / v.fov) / Math.log(sp.fovMax / sp.fovMin); // 0 zoomed all the way out, 1 all the way in
+  vt('focus', `${Math.round(sh * 100)} %`, sh); vt('mag', $('magNum').textContent, zoomed); vt('intensity', $('liteWord').textContent, S.bright);
+  // and for the two meters
+  attr($('sharpMeter'), 'aria-valuenow', Math.round(sh * 100)); attr($('liteMeter'), 'aria-valuenow', Math.round(S.bright * 100)); attr($('liteMeter'), 'aria-valuetext', $('liteWord').textContent);
 }
 
 // ------------------------------------------------------------------ the column cartoon: beam and electrons
@@ -283,7 +288,7 @@ class Knob {
   constructor(host, axis, label, sub, color) {
     this.axis = axis; this.angle = 0; this.label = label; this.sub = sub;
     const d = document.createElement('div'); d.className = 'knob'; d.style.setProperty('--kc', color); this.el = d;
-    d.innerHTML = `<div class="kdial" role="slider" tabindex="0"><div class="kcap"><i></i></div></div>
+    d.innerHTML = `<div class="kdial" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="kcap"><i></i></div></div>
       <div class="kpm"><button type="button">−</button><span class="klabel"></span><button type="button">+</button></div><small></small>`;
     host.appendChild(d); this.text();
     this.cap = d.querySelector('.kcap'); const dial = d.querySelector('.kdial');
@@ -543,9 +548,9 @@ function setVolume(x) { S.volume = Math.max(0, Math.min(1, x)); if (A.out) A.out
 // languages, so the kiosk keeps working with the network unplugged
 async function precache(progress) {
   const reg = await navigator.serviceWorker?.ready; if (!reg?.active) throw new Error(tr(['Offline storage is not available in this browser.', 'El almacenamiento sin conexión no está disponible en este navegador.']));
-  const here = new URL('.', location.href), urls = [here.href, ...[...document.querySelectorAll('script[src], link[rel=stylesheet][href], link[rel=icon][href]')].map((e) => e.src || e.href)];
+  const here = new URL('.', location.href), urls = [here.href, ...[...document.querySelectorAll('script[src], link[rel=stylesheet][href], link[rel=icon][href], link[rel=manifest][href], link[rel=apple-touch-icon][href]')].map((e) => e.src || e.href)];
   const map = JSON.parse(document.querySelector('script[type=importmap]')?.textContent || '{"imports":{}}').imports; for (const v of Object.values(map)) urls.push(new URL(v, here).href);
-  for (const f of ['audio/manifest.json', 'sticker.html', 'packs/index.json']) urls.push(new URL(f, here).href);
+  for (const f of ['audio/manifest.json', 'sticker.html', 'packs/index.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'changelog.html']) urls.push(new URL(f, here).href);
   const langs = K.offered();
   for (const [id, f] of Object.entries(Voice.clips)) if (langs.includes(id.split('/')[0])) urls.push(new URL(`audio/${f}`, here).href);
   urls.push(...packUrls().map((u) => new URL(u, here).href));
@@ -575,10 +580,11 @@ setSample(0, true); setPal(settings.pal); showQuest();
 K = initKiosk({
   reset: resetVisit, greet: () => { showQuest(); say(join(HELLO, HELLO_START), 'happy', [HELLO, HELLO_START]); },
   setLang: (l) => setLang(l, false), setVoice: (v) => { S.voice = v; voiceLabel(); }, setRead, setVolume, setPal,
-  missions: QUESTS.length, packList, precache,
+  missions: QUESTS.length, packList, precache, version: VERSION,
 });
+$('verNum').textContent = VERSION;
 // online only: time per sample, mission and language, and the counts above (a kiosk keeps its own totals)
-if (!K.active) usage = startUsage({ page: 'kids', privacy: '../privacy.html', dims: () => ({ sample: ukey(spec().id), mission: ukey(current()?.id ?? 'all-done'), lang }) });
+if (!K.active) usage = startUsage({ page: 'kids', version: `${VERSION}-${stamp()}`, privacy: '../privacy.html', dims: () => ({ sample: ukey(spec().id), mission: ukey(current()?.id ?? 'all-done'), lang }) });
 // offline support (../sw.js); on localhost only for a kiosk or with ?sw, so it never hides a developer's edits
 if ('serviceWorker' in navigator && (K.active || !/^(localhost|127\.|\[::1\])/.test(location.hostname) || new URLSearchParams(location.search).has('sw'))) navigator.serviceWorker.register('../sw.js').catch(() => { /* optional */ });
 requestAnimationFrame(frame);
